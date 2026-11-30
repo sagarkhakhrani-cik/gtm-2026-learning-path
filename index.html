@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GTM 2026 Learning Path</title>
+  <link rel="stylesheet" href="assets/css/course.css">
+</head>
+<body data-root="." data-page="home">
+
+  <section class="hero">
+    <div class="hero-inner">
+      <p class="eyebrow">Learning path</p>
+      <h1>Google Tag Manager 2026: from first container to production-grade tagging</h1>
+      <p class="lead">Ten hands-on courses. Every lesson pairs an everyday analogy with a brand scenario, and every practical runs on a website you host on your own machine. When you have finished, you sit a supervised exam with your facilitator.</p>
+      <div class="hero-meta">
+        <span class="pill">10 courses</span>
+        <span class="pill">32 lessons</span>
+        <span class="pill">Local practice website included</span>
+        <span class="pill">Supervised exam at the end</span>
+      </div>
+    </div>
+  </section>
+
+  <main class="wrap">
+
+    <div class="overall">
+      <div class="grow">
+        <strong>Your progress</strong>
+        <div class="bar" style="margin:8px 0 6px"><span id="overall-bar"></span></div>
+        <div class="small" id="overall-text"></div>
+      </div>
+      <a class="btn" href="modules/01-foundations.html">Start learning</a>
+      <button class="btn ghost" id="reset-progress" type="button">Reset progress</button>
+    </div>
+
+    <h2 class="section-title">Before you start</h2>
+    <p class="section-sub">This path is practical by design. You cannot complete it by reading alone.</p>
+    <div class="info-grid">
+      <div class="info-card">
+        <h3>A local website is mandatory</h3>
+        <p>The <code>practice-site</code> folder contains Kettle &amp; Leaf, a fictional tea shop. Download it from the <a href="https://github.com/sagarkhakhrani-cik/gtm-2026-learning-path">course repository</a> (Code, then Download ZIP). You will serve it on <code>localhost</code> in Course 2 and use it for every lab. Do not practise on a client or production website.</p>
+      </div>
+      <div class="info-card">
+        <h3>Accounts you will need</h3>
+        <p>A Google account with a Tag Manager container and a Google Analytics 4 property created for training only. Ad platform accounts are optional: a mock pixel is included so you can practise pixel deployment without them.</p>
+      </div>
+      <div class="info-card">
+        <h3>How every lesson is built</h3>
+        <p>Concept, then an <strong>everyday analogy</strong> from outside the technical world, then a <strong>brand scenario</strong> showing a team implementing it, then a <strong>lab</strong> on your local site.</p>
+      </div>
+      <div class="info-card">
+        <h3>How you are assessed</h3>
+        <p>Exams are not part of this site. Your facilitator shares an exam link during a screen-sharing call. Questions are scenario-based (30% easy, 40% medium, 30% hard), each labelled with its course area, so your result shows where to revise.</p>
+      </div>
+    </div>
+
+    <h2 class="section-title">The path</h2>
+    <p class="section-sub">Take the courses in order. Each one builds on the container and the local site state left by the previous one.</p>
+    <div class="path" id="path"></div>
+
+    <div class="overall" style="margin-top:32px">
+      <div class="grow">
+        <strong>Ready for your exam?</strong>
+        <div class="small">Complete every lab and the capstone first, then ask your facilitator to schedule a supervised exam session. You will receive the exam link on the call.</div>
+      </div>
+    </div>
+
+  </main>
+
+  <script src="assets/js/course-data.js"></script>
+  <script src="assets/js/course.js"></script>
+</body>
+</html>

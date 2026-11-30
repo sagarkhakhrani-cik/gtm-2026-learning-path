@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Resources | GTM 2026 Learning Path</title>
+  <link rel="stylesheet" href="assets/css/course.css">
+</head>
+<body data-root="." data-page="resources">
+
+  <section class="hero small">
+    <div class="hero-inner">
+      <p class="eyebrow">Reference</p>
+      <h1>Resources</h1>
+      <p class="lead">Official starting points, a glossary, and the conventions used across this path.</p>
+    </div>
+  </section>
+
+  <main class="wrap">
+
+    <div class="panel">
+      <h2>Official sources of truth</h2>
+      <p>Only top-level entry points are listed, because deep links move. Search within each for the topic you need, and prefer these over blog posts when the two disagree.</p>
+      <div class="table-scroll">
+      <table>
+        <thead><tr><th>What</th><th>Where</th></tr></thead>
+        <tbody>
+          <tr><td>Tag Manager interface</td><td><code>https://tagmanager.google.com</code></td></tr>
+          <tr><td>Tag Assistant (Preview and debugging)</td><td><code>https://tagassistant.google.com</code></td></tr>
+          <tr><td>Tag Manager Help Center</td><td><code>https://support.google.com/tagmanager</code></td></tr>
+          <tr><td>Google tag platform developer documentation (data layer, consent, templates, server-side)</td><td><code>https://developers.google.com/tag-platform</code></td></tr>
+          <tr><td>Community Template Gallery</td><td><code>https://tagmanager.google.com/gallery</code></td></tr>
+          <tr><td>Google Analytics interface</td><td><code>https://analytics.google.com</code></td></tr>
+          <tr><td>Google Analytics Help Center</td><td><code>https://support.google.com/analytics</code></td></tr>
+          <tr><td>Google Analytics developer documentation (recommended events, ecommerce)</td><td><code>https://developers.google.com/analytics</code></td></tr>
+          <tr><td>Meta Pixel developer documentation</td><td><code>https://developers.facebook.com/docs/meta-pixel</code></td></tr>
+          <tr><td>Braze documentation (Web SDK and Tag Manager guides)</td><td><code>https://www.braze.com/docs</code></td></tr>
+        </tbody>
+      </table>
+      </div>
+      <div class="callout verify">
+        <h4>About these links</h4>
+        <p>These addresses were written from memory of well-known entry points and were not opened while this course was built. If one does not resolve, search for the product's official help or developer site by name.</p>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Glossary</h2>
+      <div class="table-scroll">
+      <table>
+        <thead><tr><th>Term</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td>Container</td><td>The set of tags, triggers, and variables for one site or app, identified by a GTM- ID.</td></tr>
+          <tr><td>Tag</td><td>Code that sends data to a destination or performs an action on the page.</td></tr>
+          <tr><td>Trigger</td><td>The conditions under which a tag fires, evaluated on each event.</td></tr>
+          <tr><td>Variable</td><td>A named value used in triggers and tags.</td></tr>
+          <tr><td>Data layer</td><td>The JavaScript array through which the site passes structured information to GTM.</td></tr>
+          <tr><td>Workspace</td><td>A draft area for changes that are not yet live.</td></tr>
+          <tr><td>Version</td><td>A saved snapshot of a container that can be published or restored.</td></tr>
+          <tr><td>Environment</td><td>A publishing target, such as live or staging, with its own snippet.</td></tr>
+          <tr><td>Preview / Tag Assistant</td><td>The debugging mode that runs a draft in your browser and shows what fired and why.</td></tr>
+          <tr><td>Google tag</td><td>The tag that connects a page to a Google destination such as a GA4 data stream.</td></tr>
+          <tr><td>Measurement ID</td><td>The G- identifier of a GA4 web data stream.</td></tr>
+          <tr><td>Pixel</td><td>A vendor's tracking code, usually a base snippet plus event calls.</td></tr>
+          <tr><td>Conversion Linker</td><td>A tag that stores ad click information in first-party cookies for attribution.</td></tr>
+          <tr><td>Custom HTML</td><td>A tag type that injects arbitrary HTML and JavaScript into the page.</td></tr>
+          <tr><td>Custom template</td><td>Sandboxed, permissioned tag or variable logic presented as a form.</td></tr>
+          <tr><td>DOM</td><td>The browser's object tree for a page, which scripts read and change.</td></tr>
+          <tr><td>Consent Mode</td><td>Google's standard for communicating consent choices to tags.</td></tr>
+          <tr><td>CMP</td><td>Consent management platform: the tool that asks for and stores consent.</td></tr>
+          <tr><td>Server container</td><td>A GTM container that runs on a server and forwards data to vendors.</td></tr>
+          <tr><td>SPA</td><td>Single-page application: a site that changes screens without full page loads.</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Conventions used in this path</h2>
+      <ul>
+        <li><strong>Event and key names:</strong> lowercase snake_case, matching GA4 recommended events where one exists.</li>
+        <li><strong>Tags:</strong> Platform - Type - Detail, for example <code>GA4 - Event - generate_lead</code>.</li>
+        <li><strong>Triggers:</strong> type prefix then detail, for example <code>CE - purchase</code>.</li>
+        <li><strong>Variables:</strong> type prefix then detail, for example <code>DLV - ecommerce.value</code>, <code>cJS - Product Price</code>.</li>
+        <li><strong>Versions:</strong> a number, a short description, and the rollback version in the notes.</li>
+        <li><strong>Practice rules:</strong> localhost only, training accounts only, made-up form data only, no client IDs or keys in the practice site or in chat tools.</li>
+      </ul>
+    </div>
+
+    <div class="panel">
+      <h2>Practice site map</h2>
+      <div class="table-scroll">
+      <table>
+        <thead><tr><th>Page</th><th>data-page value</th><th>Built to practise</th></tr></thead>
+        <tbody>
+          <tr><td><code>index.html</code></td><td>home</td><td>Product list, click variables from data attributes, element visibility, newsletter form</td></tr>
+          <tr><td><code>product.html?id=...</code></td><td>product</td><td>view_item, add_to_cart, URL query variable, tabs, DOM scraping</td></tr>
+          <tr><td><code>cart.html</code></td><td>cart</td><td>Cart state, link clicks</td></tr>
+          <tr><td><code>checkout.html</code></td><td>checkout</td><td>begin_checkout, form submission handled in JavaScript</td></tr>
+          <tr><td><code>thank-you.html</code></td><td>purchase</td><td>purchase, transaction ID, duplicate protection</td></tr>
+          <tr><td><code>contact.html</code></td><td>contact</td><td>Form with no reload, dynamic success element, generate_lead</td></tr>
+          <tr><td><code>journal.html</code></td><td>journal</td><td>Scroll depth, outbound links, file download, in-article call to action</td></tr>
+          <tr><td><code>finder.html</code></td><td>finder</td><td>History changes and virtual page views</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+
+  </main>
+
+  <script src="assets/js/course-data.js"></script>
+  <script src="assets/js/course.js"></script>
+</body>
+</html>
