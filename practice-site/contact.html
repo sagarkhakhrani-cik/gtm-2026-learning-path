@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en" data-page="contact">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contact | Kettle &amp; Leaf</title>
+  <link rel="stylesheet" href="css/site.css">
+
+  <!-- Tagging scripts. Order matters: config, then data layer, then the GTM loader. -->
+  <script src="js/gtm-config.js"></script>
+  <script src="js/datalayer.js"></script>
+  <script src="js/gtm-loader.js"></script>
+</head>
+<body>
+  <div id="site-header"></div>
+  <main class="container">
+    <h1>Contact us</h1>
+    <p class="hint">Practice form. This form submits with JavaScript and the page does not reload. Use made-up details only.</p>
+    <div id="contact-wrap">
+      <form id="contact-form" class="form-grid" action="#" method="post">
+        <label>Name <input type="text" id="contact-name" name="name" required></label>
+        <label>Email <input type="email" id="contact-email" name="email" required></label>
+        <label>Topic
+          <select id="contact-topic" name="topic">
+            <option>Wholesale enquiry</option>
+            <option>Order question</option>
+            <option>Press</option>
+          </select>
+        </label>
+        <label>Message <textarea id="contact-message" name="message" rows="4" required></textarea></label>
+        <button type="submit" class="btn" id="contact-submit">Send message</button>
+      </form>
+    </div>
+  </main>
+  <div id="site-footer"></div>
+
+  <script src="js/products.js"></script>
+  <script src="js/site.js"></script>
+  <script src="js/consent.js"></script>
+  <script src="js/monitor.js"></script>
+</body>
+</html>

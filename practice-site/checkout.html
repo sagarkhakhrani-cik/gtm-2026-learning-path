@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en" data-page="checkout">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Checkout | Kettle &amp; Leaf</title>
+  <link rel="stylesheet" href="css/site.css">
+
+  <!-- Tagging scripts. Order matters: config, then data layer, then the GTM loader. -->
+  <script src="js/gtm-config.js"></script>
+  <script src="js/datalayer.js"></script>
+  <script src="js/gtm-loader.js"></script>
+</head>
+<body>
+  <div id="site-header"></div>
+  <main class="container">
+    <h1>Checkout</h1>
+    <div id="checkout-body">
+      <ul class="summary" id="order-summary"></ul>
+      <p class="hint">Practice form. Enter made-up details only. Never type real personal or payment data into a training site.</p>
+      <form id="checkout-form" class="form-grid" action="thank-you.html" method="post">
+        <label>Full name <input type="text" id="checkout-name" name="name" required></label>
+        <label>Email <input type="email" id="checkout-email" name="email" required></label>
+        <label>City <input type="text" id="checkout-city" name="city" required></label>
+        <label>Shipping method
+          <select id="shipping-method" name="shipping">
+            <option value="4.00">Standard (4.00)</option>
+            <option value="9.00">Express (9.00)</option>
+          </select>
+        </label>
+        <button type="submit" class="btn" id="place-order">Place practice order</button>
+      </form>
+    </div>
+  </main>
+  <div id="site-footer"></div>
+
+  <script src="js/products.js"></script>
+  <script src="js/site.js"></script>
+  <script src="js/consent.js"></script>
+  <script src="js/monitor.js"></script>
+</body>
+</html>
