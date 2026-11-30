@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Course 10: Server-Side Tagging and Capstone | GTM 2026</title>
+  <link rel="stylesheet" href="../assets/css/course.css">
+</head>
+<body data-root=".." data-module="10" data-page="module">
+<main class="content">
+
+  <div class="panel">
+    <h2>What you will be able to do</h2>
+    <ul>
+      <li>Explain what server-side tagging is, what it improves, and what it costs.</li>
+      <li>Handle single-page applications and cross-domain journeys.</li>
+      <li>Deliver a complete, documented implementation on the practice site as a capstone.</li>
+    </ul>
+  </div>
+
+  <section class="lesson">
+    <h2>Server-side tagging concepts</h2>
+    <p>In everything you have built so far, the visitor's browser talks directly to each vendor: one request to analytics, one to each ad platform. This is <strong>client-side tagging</strong>.</p>
+    <p>With <strong>server-side tagging</strong>, the browser sends its data to a server that the business controls, typically on a subdomain of its own site. A <strong>server container</strong> running there receives the request, and its own tags forward the data to each vendor.</p>
+    <div class="table-scroll">
+    <table>
+      <thead><tr><th>Building block</th><th>Role</th></tr></thead>
+      <tbody>
+        <tr><td>Server container</td><td>A separate GTM container type that runs on a server, not in the browser</td></tr>
+        <tr><td>Tagging server</td><td>The hosted environment that runs the server container, usually on a cloud platform, reachable at a subdomain of the site</td></tr>
+        <tr><td>Client</td><td>A component in the server container that recognises an incoming request (for example a GA4 request) and turns it into an event</td></tr>
+        <tr><td>Server tags</td><td>Forward that event to destinations: analytics, ad platforms' server APIs, other systems</td></tr>
+        <tr><td>Web container</td><td>Still present. It sends data to your tagging server instead of, or as well as, directly to vendors</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <h3>What it offers</h3>
+    <ul>
+      <li><strong>Less code in the browser,</strong> which can help page performance.</li>
+      <li><strong>Control over what each vendor receives:</strong> you can remove or transform fields before forwarding.</li>
+      <li><strong>Requests in a first-party context,</strong> which is more resilient than calls to many third-party domains.</li>
+      <li><strong>Enrichment</strong> with data the browser should never see, such as margin.</li>
+    </ul>
+    <h3>What it costs</h3>
+    <ul>
+      <li><strong>Hosting and operations.</strong> A server must be provisioned, sized, monitored, and paid for.</li>
+      <li><strong>Complexity.</strong> There are now two containers to debug, and requests you cannot see in the browser's Network tab.</li>
+      <li><strong>The same privacy obligations.</strong> Moving collection to a server does not remove the need for consent. Consent signals must be passed through and honoured. Using server-side tagging to get around a visitor's choice is not acceptable.</li>
+    </ul>
+    <div class="callout verify">
+      <h4>Verify before relying on it</h4>
+      <p>Hosting options, setup steps, pricing, and Google's first-party serving features for tags have all changed in recent years and will change again. Take any cost or architecture recommendation from current Google documentation and a fresh estimate, expressed as a range with assumptions, never a single number. A server-side project also introduces a new data processing location, which should go through privacy and security review.</p>
+    </div>
+    <div class="pair">
+      <div class="callout analogy">
+        <h4>Everyday analogy</h4>
+        <p>In a small office, every employee walks to the post office, the courier depot, and the bank separately. In a larger one, everything goes to the company mailroom. The mailroom checks each item, removes what should not leave the building, adds the right forms, and sends it on with the right carrier. Employees make one trip instead of five, and the company knows exactly what left the building. The mailroom also needs staff, space, and a budget.</p>
+      </div>
+      <div class="callout brand">
+        <h4>Brand scenario: Kettle &amp; Leaf (fictional)</h4>
+        <p>Kettle &amp; Leaf's product pages load scripts from many advertising vendors. The team evaluates server-side tagging with three options on the table: stay client-side and remove unused tags, move only analytics and the two largest ad platforms to a tagging server, or move everything. They choose the middle option as a pilot, with a named owner for the server, a monthly cost range agreed in advance, and consent state forwarded with every request. The decision is recorded with its assumptions so it can be revisited.</p>
+      </div>
+    </div>
+    <div class="lab">
+      <h4><span>Lab</span>Map a server-side architecture</h4>
+      <p class="expect">A tagging server cannot run from the static practice site, and a hosted one may incur charges. This is a design lab. Building a real server container is an optional extension to do only in a training cloud project with a budget owner's approval.</p>
+      <ol>
+        <li>Draw the current client-side flow for the practice site: browser, then each destination you have configured.</li>
+        <li>Draw the server-side version: browser, tagging server, clients, server tags, destinations. Mark where consent state travels.</li>
+        <li>In the Google tag's configuration settings, find where a server container URL would be set. Take the exact parameter name from the current Google documentation. Do not set it.</li>
+        <li>In GTM, start creating a new container and look at the Server target platform and its description. Cancel without creating it unless you have approval.</li>
+        <li>Write three questions you would ask a client before recommending server-side tagging, and name who on the client side must answer each.</li>
+      </ol>
+      <p class="expect"><strong>Expected result:</strong> two diagrams and a question list. If you cannot explain what a client does in a server container to a colleague, reread the table above.</p>
+    </div>
+  </section>
+
+  <section class="lesson">
+    <h2>Single-page applications and cross-domain journeys</h2>
+    <h3>Single-page applications</h3>
+    <p>In a single-page application (SPA), the first page loads normally and every later "page" is drawn by JavaScript without a reload. For GTM, this has three consequences:</p>
+    <ul>
+      <li>The Page View, DOM Ready, and Window Loaded triggers fire once, on the first load only.</li>
+      <li>Screen changes must be tracked as <strong>virtual page views</strong>. The reliable method is a data layer event pushed by the application's router with the new path and title. The fallback is the History Change trigger.</li>
+      <li>The data layer is never reset by a reload, so stale values from an earlier screen persist unless the application clears them.</li>
+    </ul>
+    <p>GA4's Enhanced Measurement can also send page views on browser history changes. If you send your own virtual page views as well, every screen is counted twice. Choose one.</p>
+    <h3>Cross-domain journeys</h3>
+    <p>Cookies belong to one domain. When a journey crosses to a different domain, for example from a brand site to a separate booking engine, analytics sees a new visitor and credits the booking to the brand site as a referrer. Cross-domain measurement passes an identifier in the link URL so both sites recognise the same visitor. For GA4 this is configured in the data stream's tag settings by listing the domains. For Google Ads, the Conversion Linker has a cross-domain option. Both sites must run the same measurement ID.</p>
+    <div class="pair">
+      <div class="callout analogy">
+        <h4>Everyday analogy</h4>
+        <p>A paper book has pages you turn, so counting pages read is easy. An e-reader shows one screen that redraws itself: there is no page turn to hear, and the device has to announce "now showing chapter 4" for anyone to know. That announcement is the virtual page view.</p>
+        <p>Cross-domain is a theme park spread across two sites with a shuttle between them. Without a hand stamp, the second gate treats you as a brand new visitor. The identifier in the URL is the hand stamp.</p>
+      </div>
+      <div class="callout brand">
+        <h4>Brand scenario: Farely (fictional)</h4>
+        <p>Farely's marketing site hands visitors over to a booking engine on a different domain. Reports showed nearly all bookings coming from one "referrer": Farely's own marketing site. Campaign attribution was lost at the handover. The team listed both domains in the GA4 cross-domain settings, confirmed that the identifier appeared in the URL when moving between them, and added the marketing domain to the unwanted referrals list. Bookings were then attributed to the campaigns that started the journey.</p>
+      </div>
+    </div>
+    <div class="lab">
+      <h4><span>Lab</span>Virtual page views on the tea finder</h4>
+      <ol>
+        <li>Open <code>http://localhost:8080/finder.html</code> in Preview and step through the three questions. The URL changes at every step without a page load. Count the <code>page_view</code> events GA4 received: you will see either one, or one per step if the stream's Enhanced Measurement setting for browser history changes is switched on.</li>
+        <li>Build the fallback: a GA4 Event tag <code>GA4 - Event - page_view - Finder</code> with the event name <code>page_view</code> and the parameter <code>page_location</code> set to <code>{{Page URL}}</code>, on a History Change trigger limited to pages where Page Path contains <code>finder</code>.</li>
+        <li>Test. Use the browser's Back button too and decide whether those history events should count as page views.</li>
+        <li>Check your GA4 stream's Enhanced Measurement page view settings for the history change option and make sure only one mechanism is active.</li>
+        <li>Write the data layer push you would ask a developer to add to the finder's <code>go()</code> function in <code>site.js</code> as the reliable alternative. If you are comfortable editing JavaScript, implement it and switch the tag to a Custom Event trigger.</li>
+      </ol>
+      <p class="expect"><strong>Expected result:</strong> each finder step produces exactly one page view in DebugView, and you can explain when you would insist on the data layer method.</p>
+    </div>
+  </section>
+
+  <section class="lesson">
+    <h2>Capstone: a complete implementation for Kettle &amp; Leaf</h2>
+    <p>The capstone brings every course together. You will deliver the kind of package a client would receive: a working container, the site-side code, and the documents that let someone else maintain it.</p>
+    <div class="pair">
+      <div class="callout analogy">
+        <h4>Everyday analogy</h4>
+        <p>A newly qualified driver has practised steering, braking, parking, and reading signs separately. The driving test asks for all of them at once, on a real road, with someone checking the result. Then comes the important part: handing the car keys to someone else without leaving them a mess.</p>
+      </div>
+      <div class="callout brand">
+        <h4>Brand scenario: Kettle &amp; Leaf (fictional)</h4>
+        <p>Kettle &amp; Leaf's marketing lead writes: "We are launching a gifting campaign next month across search and paid social. I need to see the full funnel in analytics, send purchase conversions with value to our ad platforms, know which journal articles lead to sales, and be sure we respect cookie choices. Our developer has two days. Please tell us exactly what you need from them."</p>
+      </div>
+    </div>
+    <div class="lab">
+      <h4><span>Capstone</span>Brief and deliverables</h4>
+      <p class="expect">Start from a clean state so that you prove you can build it without the earlier steps in front of you: create a <strong>new</strong> web container in your training account and reset <code>practice-site/js/datalayer.js</code> to the starter version (or keep your own if you are confident it is clean).</p>
+      <ol>
+        <li><strong>Measurement plan.</strong> One page: business questions, events, parameters, destinations, and consent category for each.</li>
+        <li><strong>Data layer specification.</strong> A table a developer could implement from: event, when it is pushed, keys, data types, example. Include at least the five ecommerce events, lead, newsletter sign-up, and a virtual page view for the tea finder.</li>
+        <li><strong>Site-side implementation.</strong> All hooks in <code>datalayer.js</code> completed to your specification.</li>
+        <li><strong>GA4.</strong> Google tag, the ecommerce funnel through one tag, lead and newsletter events, journal scroll depth, and a content group parameter on every event.</li>
+        <li><strong>Advertising.</strong> PixelPal base, AddToCart, and Purchase with dynamic value, currency, and order ID. A Google Ads conversion tag and Conversion Linker, built and left paused if you have no account.</li>
+        <li><strong>DOM skills.</strong> One requirement solved with a CSS selector trigger and an Auto-Event Variable, and one Custom JavaScript variable with defensive checks.</li>
+        <li><strong>Consent.</strong> Consent mode on in the practice site, every tag classified, PixelPal blocked until advertising consent, and correct behaviour on the first page after acceptance.</li>
+        <li><strong>Governance.</strong> Naming convention applied, folders, notes on every tag, named versions with rollback notes.</li>
+        <li><strong>QA evidence.</strong> A test script with expected and actual results for: full purchase with all cookies accepted, full purchase with analytics only, full purchase with all rejected, confirmation page reload, and contact form submission.</li>
+        <li><strong>Handover note.</strong> Half a page for the client: what was built, open questions, known limitations, and what should move to server-side or back-end delivery later.</li>
+      </ol>
+    </div>
+    <h3>Self-assessment rubric</h3>
+    <div class="table-scroll">
+    <table>
+      <thead><tr><th>Area</th><th>Meets the standard when</th></tr></thead>
+      <tbody>
+        <tr><td>Accuracy</td><td>Every event fires exactly once per real action, with correct values and types, in all three consent states</td></tr>
+        <tr><td>Resilience</td><td>Business-critical events come from the data layer, not from clicks or scraped text</td></tr>
+        <tr><td>Privacy</td><td>No personal data in the data layer or event parameters, and no advertising tag fires without consent</td></tr>
+        <tr><td>Maintainability</td><td>A colleague can explain any tag's purpose from its name and note within a minute</td></tr>
+        <tr><td>Evidence</td><td>Each test case has a screenshot or note from Tag Assistant and from the destination</td></tr>
+        <tr><td>Communication</td><td>The developer request is specific enough to estimate, and the handover note states assumptions and risks</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p>When your capstone meets the rubric, ask a colleague to review it against the same table, then ask your facilitator to schedule your supervised exam.</p>
+  </section>
+
+  <div class="panel takeaways">
+    <h2>Key takeaways</h2>
+    <ul>
+      <li>Server-side tagging moves vendor calls from the browser to a server you control. It adds control and cost, and it does not replace consent.</li>
+      <li>In single-page applications, page triggers fire once. Screens need virtual page views, ideally from the data layer.</li>
+      <li>Cross-domain journeys need an identifier passed between domains, or attribution breaks at the handover.</li>
+      <li>A professional delivery is a container plus a plan, a specification, test evidence, and a handover note.</li>
+    </ul>
+  </div>
+
+</main>
+<script src="../assets/js/course-data.js"></script>
+<script src="../assets/js/course.js"></script>
+</body>
+</html>

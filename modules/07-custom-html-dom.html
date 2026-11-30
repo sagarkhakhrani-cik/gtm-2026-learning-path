@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Course 7: Custom HTML, JavaScript, and the DOM | GTM 2026</title>
+  <link rel="stylesheet" href="../assets/css/course.css">
+</head>
+<body data-root=".." data-module="7" data-page="module">
+<main class="content">
+
+  <div class="panel">
+    <h2>What you will be able to do</h2>
+    <ul>
+      <li>Read a page's DOM and write CSS selectors that target the right element.</li>
+      <li>Write safe Custom HTML tags and know when not to use them.</li>
+      <li>Use DOM Element and Custom JavaScript variables to read values from a page.</li>
+      <li>Build a small event listener that turns a DOM change into a data layer event.</li>
+      <li>Explain why custom templates are safer than Custom HTML.</li>
+    </ul>
+  </div>
+
+  <section class="lesson">
+    <h2>A DOM refresher for taggers</h2>
+    <p>When a browser loads HTML it builds a tree of objects called the <strong>Document Object Model</strong> (DOM). Every tag in the HTML becomes a node in that tree. JavaScript, including every script GTM injects, reads and changes the page through the DOM.</p>
+    <p>For tagging, you need four skills.</p>
+    <ul>
+      <li><strong>Inspect:</strong> right-click an element and choose Inspect to see where it sits in the tree, with its ID, classes, and attributes.</li>
+      <li><strong>Select:</strong> write a CSS selector that matches it. <code>#add-to-cart</code> selects by ID, <code>.add-to-cart</code> by class, <code>[data-product-id]</code> by attribute, and <code>.product-card .price</code> selects a price inside a product card.</li>
+      <li><strong>Read:</strong> get text with <code>textContent</code> or an attribute with <code>getAttribute('data-price')</code>.</li>
+      <li><strong>Traverse:</strong> move up from a clicked element to a meaningful ancestor with <code>closest('.product-card')</code>.</li>
+    </ul>
+<pre><code>// Try these in the Console on a practice site product page
+document.querySelector('#product-name').textContent;
+document.querySelector('#product-price').getAttribute('data-price');
+document.querySelectorAll('.tab-btn').length;</code></pre>
+    <p>Prefer selectors that are likely to survive a redesign. An ID or a purpose-built <code>data-</code> attribute is more stable than a long chain of nested tags such as <code>div &gt; div:nth-child(3) &gt; span</code>.</p>
+    <div class="pair">
+      <div class="callout analogy">
+        <h4>Everyday analogy</h4>
+        <p>A postal address is a path through a tree: country, city, street, building, flat. "Flat 4, 12 Mill Street" finds one door. "The third door on the left after the bakery" also works today, but fails the day the bakery closes. An ID is a proper address. A long positional selector is directions that depend on the bakery.</p>
+      </div>
+      <div class="callout brand">
+        <h4>Brand scenario: Tavolo (fictional)</h4>
+        <p>Tavolo's analyst needs to know which restaurant card a visitor clicked. The cards had no useful identifiers, so the first version of the trigger used a positional selector, which broke when a promotional card was inserted at the top of the list. The analyst asked the developers to add <code>data-restaurant-id</code> to each card. The trigger now matches <code>[data-restaurant-id], [data-restaurant-id] *</code> and has not needed a change since.</p>
+      </div>
+    </div>
+    <div class="lab">
+      <h4><span>Lab</span>Selector practice on the practice site</h4>
+      <ol>
+        <li>Open a product page on localhost and the Elements panel in DevTools.</li>
+        <li>In the Console, write a selector for each of these and test it with <code>document.querySelector</code> or <code>querySelectorAll</code>:
+          <ul>
+            <li>The product name heading</li>
+            <li>The currently active tab button</li>
+            <li>All tab buttons (expect 3)</li>
+            <li>On the home page: every "Add to cart" button (expect 4)</li>
+            <li>On the home page: the price element inside the card whose <code>data-product-id</code> is <code>KL-CHAMO-040</code></li>
+          </ul>
+        </li>
+        <li>On the home page, run <code>document.querySelector('.add-to-cart').closest('.product-card').getAttribute('data-product-id')</code> and explain each step aloud.</li>
+      </ol>
+      <p class="expect"><strong>Expected result:</strong> five working selectors, written down. You will paste them into GTM in the next lessons.</p>
+    </div>
+  </section>
+
+  <section class="lesson">
+    <h2>Custom HTML tags</h2>
+    <p>A <strong>Custom HTML</strong> tag injects whatever HTML and JavaScript you write into the page. It exists for cases where no native tag type or gallery template is available: a vendor snippet, a small listener, a utility.</p>
+    <p>It is also the most dangerous tag type. The code runs with the same power as the site's own code. It can read form fields, change the page, load other scripts, and send data anywhere. Treat every Custom HTML tag as a code deployment and review it like one.</p>
+    <h3>Rules for safe Custom HTML</h3>
+    <ul>
+      <li><strong>Wrap your code</strong> in a function so variables do not leak into the global scope and clash with the site's code.</li>
+      <li><strong>Use try and catch</strong> around anything that could fail, so an error in your tag cannot break the page.</li>
+      <li><strong>Reference GTM variables without quotes:</strong> <code>var price = {{DLV - ecommerce.value}};</code>. GTM substitutes the value when the tag runs.</li>
+      <li><strong>Never collect what you do not need.</strong> Reading input fields that contain personal data requires a documented purpose and a privacy review.</li>
+      <li><strong>Only load scripts from sources you trust,</strong> over HTTPS, with a named owner.</li>
+      <li><strong>Mind the site's Content Security Policy.</strong> A strict policy can block inline scripts injected by GTM. Solving this needs the developers, not a workaround.</li>
+    </ul>
+<pre><code>&lt;script&gt;
+  (function () {
+    try {
+      var tabs = document.querySelectorAll('.tab-btn');
+      for (var i = 0; i &lt; tabs.length; i++) {
+        tabs[i].addEventListener('click', function (e) {
+          window.dataLayer.push({
+            event: 'product_tab_click',
+            tab_name: e.currentTarget.getAttribute('data-tab')
+          });
+        });
+      }
+    } catch (err) {
+      // Fail quietly: tracking must never break the page.
+    }
+  })();
+&lt;/script&gt;</code></pre>
+    <div class="callout verify">
+      <h4>Verify before relying on it</h4>
+      <p>GTM's code editor has historically rejected some newer JavaScript syntax in Custom HTML tags and Custom JavaScript variables, and its support has broadened over time. If the editor reports an error on code that is valid in your browser, rewrite it in the older style shown above (<code>var</code> and <code>function</code>) and check the current Help Center.</p>
+    </div>
+    <div class="pair">
+      <div class="callout analogy">
+        <h4>Everyday analogy</h4>
+        <p>Handing a contractor the master key to your building lets them fix anything on any floor without calling you. It also lets them walk into any room. You would only give that key to someone you trust, for a specific job, and you would want to know when they came and went. A Custom HTML tag is the master key.</p>
+      </div>
+      <div class="callout brand">
+        <h4>Brand scenario: Harborline Insurance (fictional)</h4>
+        <p>A media agency asked Harborline Insurance to add a vendor's script through Custom HTML. The analyst read the code before publishing and found that it attached a listener to every form field on the page, including fields holding health details on the quote form. The request was escalated to the privacy and security teams and declined in that form. The vendor supplied a version that only received a confirmation event. Harborline then restricted publish rights and required a second reviewer for any Custom HTML change.</p>
+      </div>
+    </div>
+    <div class="lab">
+      <h4><span>Lab</span>Track product tab clicks with a Custom HTML listener</h4>
+      <ol>
+        <li>Create a Custom HTML tag <code>cHTML - Listener - Product Tabs</code> with the code above.</li>
+        <li>Attach a <strong>DOM Ready</strong> trigger limited to pages where <code>DLV - page_type</code> equals <code>product</code>. Explain why Page View cannot be relied on here (hint: the tabs are created by <code>site.js</code> at the end of the page, and the container loads asynchronously, so either one can finish first).</li>
+        <li>Create a Data Layer Variable for <code>tab_name</code>, a Custom Event trigger for <code>product_tab_click</code>, and a GA4 Event tag <code>select_content</code> with the parameters <code>content_type</code> set to <code>product_tab</code> and <code>item_id</code> set to your tab name variable.</li>
+        <li>Preview on a product page and click each tab.</li>
+        <li>Now solve the same requirement without Custom HTML: a Click: All Elements trigger where Click Element matches CSS selector <code>.tab-btn</code>, with an Auto-Event Variable reading the <code>data-tab</code> attribute. Compare the two approaches.</li>
+      </ol>
+      <p class="expect"><strong>Expected result:</strong> both approaches work. The click trigger version needs no custom code, which makes it the better choice here. Keep the Custom HTML version paused as a reference and write one sentence on when a listener is truly needed.</p>
+    </div>
+  </section>
+
+  <section class="lesson">
+    <h2>Reading the page: DOM Element and Custom JavaScript variables</h2>
+    <p>Sometimes the value you need is on the page but not in the data layer, and the developers cannot add it soon. Two variable types read it directly.</p>
+    <ul>
+      <li>A <strong>DOM Element</strong> variable finds one element by ID or CSS selector and returns its text, or the value of an attribute you name.</li>
+      <li>A <strong>Custom JavaScript</strong> variable is an anonymous function that must <code>return</code> a value. It may read the DOM, combine other variables, or reformat a value. It should never change anything: no pushes, no DOM edits, no network calls. GTM may run it many times per event.</li>
+    </ul>
+<pre><code>// Custom JavaScript variable: product price as a number, or undefined
+function () {
+  var el = document.querySelector('#product-price');
+  if (!el) { return undefined; }
+  var price = parseFloat(el.getAttribute('data-price'));
+  return isNaN(price) ? undefined : price;
+}</code></pre>
+    <h3>Scraping is a temporary measure</h3>
+    <p>Reading values from the page is called DOM scraping. It is fragile: text changes with language and formatting ("8,50" in one locale, "8.50" in another), and elements move in redesigns. Use it as a bridge, record it as technical debt, and ask for a data layer value to replace it.</p>
+    <h3>Elements that appear later</h3>
+    <p>Some content is added to the page after it loads, such as a form's success message. To react to it, use an Element Visibility trigger with "Observe DOM changes" ticked, or a <code>MutationObserver</code> in a Custom HTML listener that pushes a data layer event when the element appears. Both are still second best to a data layer event from the site.</p>
+    <div class="pair">
+      <div class="callout analogy">
+        <h4>Everyday analogy</h4>
+        <p>A stock-taker can count sales in two ways. One is to read the till's records. The other is to walk the aisles reading shelf labels and guessing what was sold from the gaps. The shelf walk works when the till is unavailable, but a moved label, a handwritten price, or a product on the wrong shelf leads to a wrong count. The data layer is the till record. DOM scraping is the shelf walk.</p>
+      </div>
+      <div class="callout brand">
+        <h4>Brand scenario: Farely (fictional)</h4>
+        <p>Farely needed the fare shown on the results page for a campaign launching within days, and the developers' next release was weeks away. The analyst wrote a Custom JavaScript variable that read the fare from a data attribute, with checks for a missing element and a non-numeric value. It was logged in the tracking document as temporary, with a ticket for a proper data layer key. When the site later launched in a second language, the variable kept working because it read an attribute rather than the displayed text.</p>
+      </div>
+    </div>
+    <div class="lab">
+      <h4><span>Lab</span>Read values from the practice site's DOM</h4>
+      <ol>
+        <li>Create a <strong>DOM Element</strong> variable <code>DOM - Product SKU</code> with the selection method ID, the element ID <code>product-sku</code>, and no attribute name (so it returns the text).</li>
+        <li>Create a <strong>Custom JavaScript</strong> variable <code>cJS - Product Price</code> using the function above.</li>
+        <li>Create a <strong>Custom JavaScript</strong> variable <code>cJS - Clicked Product ID</code> that takes <code>{{Click Element}}</code>, moves up to the closest <code>.product-card</code>, and returns its <code>data-product-id</code>, or undefined when there is none.</li>
+        <li>Preview. On a product page, select the DOM Ready event and check the first two variables. Then select Container Loaded and check them again. Explain the difference.</li>
+        <li>On the home page, click a product thumbnail and check the third variable on the Click event.</li>
+        <li>The contact form adds an element with the ID <code>contact-success</code> after submission. Build an Element Visibility trigger for it with "Observe DOM changes" ticked, and compare its timing in Tag Assistant with the <code>generate_lead</code> data layer event.</li>
+        <li>Compare <code>cJS - Product Price</code> with <code>DLV - ecommerce.value</code> on the <code>view_item</code> event. They should match. Write down two ways the scraped version could break.</li>
+      </ol>
+      <p class="expect"><strong>Expected result:</strong> three working variables, and a clear view of why the same value is safer coming from the data layer. On Container Loaded the DOM variables may or may not have values, depending on whether the container finished loading before the page finished building. On a fast local site they often do. That unpredictability is the lesson: only DOM Ready or later guarantees the element exists.</p>
+    </div>
+  </section>
+
+  <section class="lesson">
+    <h2>Custom templates: the safer alternative</h2>
+    <p><strong>Custom templates</strong> let you (or a vendor) package tag or variable logic behind a form. The person using the template fills in fields. They do not see or edit code.</p>
+    <p>Templates are written in <strong>sandboxed JavaScript</strong>. The code cannot touch the page freely. It must request each capability through a specific API, and every capability appears as a <strong>permission</strong> that is visible before the template is used: which domains it may load scripts from, which cookies it may read, which data layer keys it may access.</p>
+    <div class="table-scroll">
+    <table>
+      <thead><tr><th></th><th>Custom HTML</th><th>Custom template</th></tr></thead>
+      <tbody>
+        <tr><td>What the code can do</td><td>Anything the page can do</td><td>Only what its declared permissions allow</td></tr>
+        <tr><td>Who can safely use it</td><td>People who can read the code</td><td>Anyone who can fill in a form</td></tr>
+        <tr><td>Review effort</td><td>Read every line, every change</td><td>Review permissions and the publisher, then updates</td></tr>
+        <tr><td>Reuse across containers</td><td>Copy and paste</td><td>Export, import, or share through the gallery</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p>The <strong>Community Template Gallery</strong> hosts templates published by vendors and by the community. Before adding one, check who published it, when it was last updated, and whether its permissions match what it claims to do. A gallery template is still third-party code running on your client's site.</p>
+    <div class="pair">
+      <div class="callout analogy">
+        <h4>Everyday analogy</h4>
+        <p>Fixing a light fitting yourself by rewiring behind the wall is possible, and nobody stops you from touching any cable. Plugging a certified lamp into a socket gives you the same light, but the socket only delivers what the fuse allows, and the lamp carries a label stating what it draws. Custom HTML is the open wiring. A template is the certified appliance on a fused socket.</p>
+      </div>
+      <div class="callout brand">
+        <h4>Brand scenario: Peakstream (fictional)</h4>
+        <p>Peakstream's regional marketing teams each kept their own copy of a Custom HTML pixel, and the copies had drifted apart. The central team rebuilt it once as a custom template with three fields: pixel ID, event name, and value. Its permissions allow script loading from the vendor's domain only. Regional teams now add the pixel by filling in the form, and the central team updates the logic in one place.</p>
+      </div>
+    </div>
+    <div class="lab">
+      <h4><span>Lab</span>Inspect a template and compare it with your Custom HTML</h4>
+      <ol>
+        <li>In GTM, open <strong>Templates</strong>, then Search Gallery under Tag Templates. Pick a template from a vendor you recognise and open its details.</li>
+        <li>Read its permissions. For each one, write down what it allows and whether that seems necessary for the template's stated purpose.</li>
+        <li>Click <strong>New</strong> under Tag Templates to open the template editor. Look at the four tabs: Info, Fields, Code, and Permissions. Close without saving.</li>
+        <li>Review your PixelPal Custom HTML tags from Course 6. List the fields a PixelPal template would need and the permissions it would require (for example, injecting a script from one URL).</li>
+        <li>Stretch goal: build that template by following Google's custom template guide in the developer documentation. I am deliberately not listing sandbox API names here: take them from the official reference so you are working from current syntax.</li>
+      </ol>
+      <p class="expect"><strong>Expected result:</strong> a short written comparison of your Custom HTML pixel and its template equivalent, covering fields, permissions, and who could safely maintain each.</p>
+    </div>
+  </section>
+
+  <div class="panel takeaways">
+    <h2>Key takeaways</h2>
+    <ul>
+      <li>Stable selectors use IDs and data attributes, not positions.</li>
+      <li>Custom HTML has full access to the page. Review it like application code and wrap it defensively.</li>
+      <li>Custom JavaScript variables return values and never cause side effects.</li>
+      <li>DOM scraping is a temporary bridge. The data layer is the destination.</li>
+      <li>Templates restrict what code can do and make that visible through permissions.</li>
+    </ul>
+  </div>
+
+</main>
+<script src="../assets/js/course-data.js"></script>
+<script src="../assets/js/course.js"></script>
+</body>
+</html>

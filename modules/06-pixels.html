@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Course 6: Advertising Pixels and Third-Party Tags | GTM 2026</title>
+  <link rel="stylesheet" href="../assets/css/course.css">
+</head>
+<body data-root=".." data-module="6" data-page="module">
+<main class="content">
+
+  <div class="panel">
+    <h2>What you will be able to do</h2>
+    <ul>
+      <li>Name the main categories of tags that businesses deploy and what each is for.</li>
+      <li>Explain why pixels matter to advertising performance and what goes wrong without them.</li>
+      <li>Set up Google Ads conversion tracking with the Conversion Linker.</li>
+      <li>Deploy a base pixel and event pixels using the mock PixelPal vendor, then map the same pattern to Meta, LinkedIn, and others.</li>
+      <li>Describe how a customer engagement SDK such as Braze is deployed and fed through GTM.</li>
+    </ul>
+  </div>
+
+  <div class="callout verify">
+    <h4>Vendor documentation is the source of truth</h4>
+    <p>Ad platforms and engagement platforms change their tags, templates, parameters, and policies frequently. This course teaches the patterns. For exact fields and current requirements, use each vendor's own documentation, and do so before any client implementation.</p>
+  </div>
+
+  <section class="lesson">
+    <h2>The tag categories industries deploy</h2>
+    <p>Most containers, whatever the industry, hold tags from the same handful of families.</p>
+    <div class="table-scroll">
+    <table>
+      <thead><tr><th>Category</th><th>Purpose</th><th>Examples of vendors</th><th>How it is usually deployed in GTM</th></tr></thead>
+      <tbody>
+        <tr><td>Web analytics</td><td>Understand behaviour on the site</td><td>Google Analytics 4, Adobe Analytics</td><td>Native tag types or vendor templates</td></tr>
+        <tr><td>Ad conversion tracking</td><td>Tell an ad platform which clicks led to results, so bidding can optimise</td><td>Google Ads, Meta, LinkedIn, TikTok, Microsoft Advertising</td><td>Native tag types, gallery templates, or Custom HTML</td></tr>
+        <tr><td>Remarketing and audiences</td><td>Build lists of visitors to advertise to later</td><td>The same ad platforms</td><td>Usually the same base pixel as conversions</td></tr>
+        <tr><td>Customer engagement and CRM</td><td>Identify users and feed events to messaging platforms</td><td>Braze and similar platforms</td><td>Vendor templates or direct SDK integration</td></tr>
+        <tr><td>Experience analytics</td><td>Heatmaps and session recordings</td><td>Hotjar, Microsoft Clarity</td><td>Native tag types or gallery templates</td></tr>
+        <tr><td>Testing and personalisation</td><td>A/B tests and tailored content</td><td>Various</td><td>Often installed directly in the page, because loading through GTM can cause visible flicker</td></tr>
+        <tr><td>Consent management</td><td>Collect and communicate privacy choices</td><td>Various consent management platforms</td><td>Gallery templates on the Consent Initialization trigger (Course 8)</td></tr>
+        <tr><td>Utilities</td><td>Listeners, cookies, helper scripts</td><td>Your own code</td><td>Custom HTML and custom templates (Course 7)</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p>GTM offers three routes for any vendor tag, in order of preference: a <strong>native tag type</strong> built into GTM, a template from the <strong>Community Template Gallery</strong>, and <strong>Custom HTML</strong> as the fallback.</p>
+    <div class="pair">
+      <div class="callout analogy">
+        <h4>Everyday analogy</h4>
+        <p>A shopping centre is served by many contractors: security, cleaning, the footfall counter, the loyalty desk, the advertising boards. Each does a different job and needs access to different areas. Centre management does not let each contractor cut its own keys. Everyone signs in at one desk, receives a pass for the areas they need, and can be signed out again. GTM is that desk for your site's vendors.</p>
+      </div>
+      <div class="callout brand">
+        <h4>Brand scenario: Tavolo (fictional)</h4>
+        <p>An audit of Tavolo's container lists every tag by category and owner. It finds two analytics tags, four advertising pixels, a session recording tool, a customer engagement SDK, and three pixels for platforms the company stopped advertising on long ago. The unused pixels are paused, observed for a period, then removed. Every remaining tag gets a named owner in marketing who must confirm each quarter that it is still needed.</p>
+      </div>
+    </div>
+    <div class="lab">
+      <h4><span>Lab</span>Explore native tags and the template gallery</h4>
+      <ol>
+        <li>In GTM, click Tags, then New, then the tag configuration box. Scroll through the built-in tag types and note which vendors have native support.</li>
+        <li>Click <strong>Discover more tag types in the Community Template Gallery</strong>. Search for an ad platform you work with. Do not add anything yet.</li>
+        <li>For one template, open its detail page and read who published it, when it was last updated, and which <strong>permissions</strong> it requests.</li>
+        <li>Extend your measurement plan with a column named "Destinations" and mark which events should go to analytics, to advertising, and to engagement.</li>
+      </ol>
+      <p class="expect"><strong>Expected result:</strong> you can say, for one vendor of your choice, which of the three deployment routes you would use and why.</p>
+    </div>
+  </section>
+
+  <section class="lesson">
+    <h2>Google Ads conversions, the Conversion Linker, and remarketing</h2>
+    <p>An advertising platform needs to learn which ad clicks produced results. That feedback is what its automated bidding optimises toward. Without accurate conversion data, the platform is effectively bidding blind, and budget drifts toward clicks that do not convert.</p>
+    <p>For Google Ads, three tag types work together:</p>
+    <ul>
+      <li><strong>Conversion Linker:</strong> stores ad click information from the landing page URL in first-party cookies, so a later conversion can be attributed. It should fire on all pages.</li>
+      <li><strong>Google Ads Conversion Tracking:</strong> fires when the conversion happens. It needs a <strong>Conversion ID</strong> and a <strong>Conversion Label</strong> from the Google Ads account, and ideally a value, currency, and transaction ID.</li>
+      <li><strong>Google Ads Remarketing:</strong> adds visitors to audience lists.</li>
+    </ul>
+    <p><strong>Enhanced conversions</strong> can improve matching by sending hashed first-party customer data, such as an email address, with the conversion. In GTM this uses a <strong>User-Provided Data</strong> variable. This involves personal data. It must be covered by the site's consent and privacy notices, and needs a privacy and security review before it is switched on.</p>
+    <div class="callout verify">
+      <h4>Verify before relying on it</h4>
+      <p>I am not certain of the exact current behaviour, but Google has changed how GTM loads the Google tag alongside Google Ads and Floodlight tags, including loading it automatically in some cases. Check the current Tag Manager release notes and Google Ads Help before advising a client on which tags are required.</p>
+    </div>
+    <div class="pair">
+      <div class="callout analogy">
+        <h4>Everyday analogy</h4>
+        <p>A pizzeria prints a different coupon code on each batch of leaflets: one for the station, one for the university, one for the business park. When a customer hands over a coupon, the owner learns which location's leaflets bring in orders, and prints more for that location. If customers lose the coupon before reaching the counter, the owner learns nothing. The Conversion Linker is the pocket that keeps the coupon safe until the till.</p>
+      </div>
+      <div class="callout brand">
+        <h4>Brand scenario: Kettle &amp; Leaf (fictional)</h4>
+        <p>Kettle &amp; Leaf's conversion tag sent the same fixed value for every order, so the ad platform treated a single tin and a large gift hamper as equally valuable. The analyst replaced the fixed value with the data layer's order value, added the order number as the transaction ID to prevent duplicates, and added the Conversion Linker on all pages, which had been missing. The media team could then bid toward order value instead of order count.</p>
+      </div>
+    </div>
+    <div class="lab">
+      <h4><span>Lab</span>Build a Google Ads conversion setup</h4>
+      <p class="expect">A Google Ads account is optional. Without one you can still build and preview the tags using clearly fake IDs, as long as you <strong>do not publish them</strong>.</p>
+      <ol>
+        <li>Create Data Layer Variables for <code>ecommerce.transaction_id</code> and <code>ecommerce.currency</code> (you already have the value).</li>
+        <li>Create a Custom Event trigger <code>CE - purchase</code> for the event name <code>purchase</code>.</li>
+        <li>Create a <strong>Conversion Linker</strong> tag on All Pages.</li>
+        <li>Create a <strong>Google Ads Conversion Tracking</strong> tag. Enter your own Conversion ID and Label if you have a training account, or the placeholders <code>0000000000</code> and <code>TRAINING_ONLY</code>. Map Conversion Value, Transaction ID, and Currency Code to your variables. Attach <code>CE - purchase</code>.</li>
+        <li>Preview and complete a practice order. In Tag Assistant, confirm the Conversion Linker fired on every page and the conversion tag fired once on <code>purchase</code> with the right values.</li>
+        <li>If you used placeholders, pause both tags before your next publish.</li>
+      </ol>
+      <p class="expect"><strong>Expected result:</strong> a conversion tag that carries a dynamic value, currency, and transaction ID, plus a linker on all pages.</p>
+    </div>
+  </section>
+
+  <section class="lesson">
+    <h2>Pixels: Meta, LinkedIn, and the base plus event pattern</h2>
+    <p>Almost every advertising pixel follows the same two-part pattern.</p>
+    <ol>
+      <li><strong>Base code</strong> on every page. It loads the vendor's library, initialises it with your account's pixel ID, and usually records a page view.</li>
+      <li><strong>Event code</strong> at key moments. It calls the vendor's function with an event name and details: a product view, an add to cart, a purchase with value and currency.</li>
+    </ol>
+    <p>Pixels do three jobs for the advertiser: <strong>conversion measurement</strong>, <strong>audience building</strong> for remarketing, and <strong>optimisation signals</strong> that teach the platform's delivery system what a valuable visitor looks like. A campaign running without a working pixel can still spend its whole budget. It just cannot learn.</p>
+    <div class="table-scroll">
+    <table>
+      <thead><tr><th>Platform</th><th>Typical route in GTM</th><th>Things to know</th></tr></thead>
+      <tbody>
+        <tr><td>Meta Pixel</td><td>Custom HTML with the base code from Events Manager, or a gallery template</td><td>Standard events include <code>PageView</code>, <code>ViewContent</code>, <code>AddToCart</code>, <code>InitiateCheckout</code>, <code>Purchase</code>, and <code>Lead</code>. Purchase needs <code>value</code> and <code>currency</code>.</td></tr>
+        <tr><td>LinkedIn Insight Tag</td><td>Native tag type using the Partner ID</td><td>Conversions are often defined in the LinkedIn interface by URL or by event.</td></tr>
+        <tr><td>Microsoft Advertising UET</td><td>Native tag type</td><td>One base tag, then event calls.</td></tr>
+        <tr><td>TikTok, Pinterest, Snap, others</td><td>Gallery template or Custom HTML</td><td>Check who published the template and when it was last updated.</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p>A Meta purchase event, once the base code has loaded, looks like this:</p>
+<pre><code>&lt;script&gt;
+  fbq('track', 'Purchase', {
+    value: {{DLV - ecommerce.value}},
+    currency: {{DLV - ecommerce.currency}}
+  });
+&lt;/script&gt;</code></pre>
+    <h3>Order of execution</h3>
+    <p>The event code must run after the base code. Two safe options: use <strong>tag sequencing</strong> so the base tag is a setup tag for the event tag, or rely on the vendor's queue (most base snippets create a stub function that stores calls until the library arrives). Set the base tag to fire <strong>once per page</strong>.</p>
+    <div class="pair">
+      <div class="callout analogy">
+        <h4>Everyday analogy</h4>
+        <p>At a festival you receive a wristband at the entrance. From then on, staff at each stage scan it: main stage, food court, merchandise tent. The organisers learn which areas attract which visitors and can invite the right people back next year. The base code is the wristband being issued. Each event is a scan. A scan without a wristband records nothing, which is why order matters.</p>
+      </div>
+      <div class="callout brand">
+        <h4>Brand scenario: Lumo Fitness (fictional)</h4>
+        <p>Lumo Fitness ran paid social campaigns for free trials. The pixel's base code was in place, but the sign-up event fired on the "Start trial" button click, not on a completed sign-up. The platform optimised toward people who click buttons. After the event was moved to the site's <code>sign_up</code> data layer event, reported conversions fell to a realistic level and the platform began optimising toward people who actually finished the form.</p>
+      </div>
+    </div>
+    <div class="lab">
+      <h4><span>Lab</span>Deploy the PixelPal mock pixel</h4>
+      <p class="expect">PixelPal is a fictional vendor bundled with the practice site. It behaves like a real pixel library but sends nothing over the network, so you can practise without an ad account. Read <code>practice-site/mock-vendor/pixelpal.js</code> first.</p>
+      <ol>
+        <li>Create a Custom HTML tag <code>cHTML - PixelPal - Base</code> on All Pages, with the tag firing option <strong>Once per page</strong>:
+<pre><code>&lt;script&gt;
+  (function (w, d) {
+    if (w.pixelpal) { return; }
+    var q = [];
+    w.pixelpal = function () { q.push(arguments); };   // stub that queues calls
+    w.pixelpal.q = q;
+    var s = d.createElement('script');
+    s.async = true;
+    s.src = '/mock-vendor/pixelpal.js';
+    d.head.appendChild(s);
+  })(window, document);
+  pixelpal('init', 'PP-12345');
+  pixelpal('track', 'PageView');
+&lt;/script&gt;</code></pre></li>
+        <li>Create <code>cHTML - PixelPal - AddToCart</code> on your <code>CE - add_to_cart</code> trigger:
+<pre><code>&lt;script&gt;
+  pixelpal('track', 'AddToCart', {
+    content_name: {{DLV - ecommerce.items.0.item_name}},
+    value: {{DLV - ecommerce.value}},
+    currency: {{DLV - ecommerce.currency}}
+  });
+&lt;/script&gt;</code></pre></li>
+        <li>Create <code>cHTML - PixelPal - Purchase</code> on <code>CE - purchase</code>, sending <code>value</code>, <code>currency</code>, and <code>order_id</code>.</li>
+        <li>On both event tags, open Advanced Settings, then Tag Sequencing, and set the base tag as the setup tag.</li>
+        <li>Preview and place an order. Open the Lab monitor on the site: PixelPal calls are listed in green with the pixel ID attached.</li>
+        <li>Experiment: temporarily remove the sequencing and the stub function from the base tag, and change the base trigger to Window Loaded. Add to cart quickly after the page appears and read the console.</li>
+        <li>Optional, with your own test pixel only: repeat the pattern with a Meta Pixel using the base code from your own Events Manager, and verify with Meta's browser helper extension.</li>
+      </ol>
+      <p class="expect"><strong>Expected result:</strong> init, PageView, AddToCart, and Purchase appear in order with correct values. In step 6 you see what a race condition looks like: an error or a "track called before init" warning.</p>
+    </div>
+  </section>
+
+  <section class="lesson">
+    <h2>Customer engagement SDKs: feeding Braze through GTM</h2>
+    <p>Customer engagement platforms differ from advertising pixels in one important way: they are built around <strong>known users</strong>. The SDK identifies a person, records their events and attributes on a profile, and that profile drives messaging. Mistakes here do not just skew a report. They can send the wrong message to the wrong person.</p>
+    <p>The pattern through GTM has three parts:</p>
+    <ol>
+      <li><strong>Initialise the SDK</strong> early on every page with the workspace's web SDK key and SDK endpoint.</li>
+      <li><strong>Identify the user</strong> when they log in or are otherwise known, using a stable, non-guessable external ID from the site's data layer. Do not identify anonymous visitors, and do not use an email address as the ID.</li>
+      <li><strong>Log events, purchases, and attributes</strong> from data layer events, reusing the same variables that feed analytics.</li>
+    </ol>
+    <p>The Braze Web SDK exposes methods for these steps, including <code>initialize</code>, <code>openSession</code>, <code>changeUser</code>, <code>logCustomEvent</code>, and <code>logPurchase</code>. To the best of my knowledge Braze also publishes GTM templates for initialisation and for actions in the Community Template Gallery. Confirm the current template names, fields, and recommended setup in the Braze documentation before building.</p>
+    <div class="callout note">
+      <h4>Decide which system is the source of truth</h4>
+      <p>GTM is convenient for behavioural events from the browser. It is a poor place for anything that must be guaranteed: transactional events, subscription states, and attributes that come from back-end systems should reach the engagement platform server to server. Agree this split with the client's developers at the start.</p>
+    </div>
+    <div class="pair">
+      <div class="callout analogy">
+        <h4>Everyday analogy</h4>
+        <p>A good hotel concierge keeps a guest card: room number, pillow preference, the restaurant booked last time. The card only works if every note is filed under the right guest. If two guests are mixed up on one card, the wrong person gets the anniversary flowers. Identifying the user is filing under the right name. Events and attributes are the notes.</p>
+      </div>
+      <div class="callout brand">
+        <h4>Brand scenario: Kettle &amp; Leaf (fictional)</h4>
+        <p>Kettle &amp; Leaf wants an abandoned cart message. Their site already pushes <code>add_to_cart</code> and <code>purchase</code>, and pushes a <code>login</code> event with an internal customer ID. In GTM, the analyst initialises the engagement SDK on all pages after consent, calls the identify action on <code>login</code>, and logs a custom event on <code>add_to_cart</code> with the item name and price. The purchase itself is sent from the order system directly, so a blocked browser script can never cause a "you forgot something" message to a customer who has already paid.</p>
+      </div>
+    </div>
+    <div class="lab">
+      <h4><span>Lab</span>Design an engagement event map</h4>
+      <p class="expect">This is a design lab. Do not connect the practice site to a client's Braze workspace, and do not paste SDK keys into chat tools or shared documents.</p>
+      <ol>
+        <li>List the data layer events the practice site now pushes.</li>
+        <li>For each, decide: should it become an engagement platform custom event, a purchase, an attribute update, or nothing? Write one line of justification each.</li>
+        <li>Mark which of these should come from the browser through GTM and which should come from a back-end system.</li>
+        <li>The practice site has no login. Write the data layer push you would ask a developer to add for a login, including the key that carries the external ID, and note what must never be in it.</li>
+        <li>Optional, if you have a sandbox workspace you are authorised to use: read the vendor's GTM guide, add the initialisation template, and log one custom event from <code>newsletter_signup</code>. Verify it on a test user profile.</li>
+      </ol>
+      <p class="expect"><strong>Expected result:</strong> a one-page event map with source (browser or server) and purpose for each event, ready to discuss with a developer.</p>
+    </div>
+  </section>
+
+  <div class="panel takeaways">
+    <h2>Key takeaways</h2>
+    <ul>
+      <li>Most containers hold the same families of tags: analytics, advertising, engagement, experience tools, consent, and utilities.</li>
+      <li>Prefer native tag types, then gallery templates, then Custom HTML.</li>
+      <li>Pixels are how ad platforms measure, build audiences, and learn. A wrong conversion signal trains the platform on the wrong people.</li>
+      <li>Base code first, event code second, with dynamic value and currency.</li>
+      <li>Engagement SDKs act on known users, so identity mistakes have real customer impact.</li>
+    </ul>
+  </div>
+
+</main>
+<script src="../assets/js/course-data.js"></script>
+<script src="../assets/js/course.js"></script>
+</body>
+</html>

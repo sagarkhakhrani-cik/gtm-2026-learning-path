@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Course 5: Google Analytics 4 with GTM | GTM 2026</title>
+  <link rel="stylesheet" href="../assets/css/course.css">
+</head>
+<body data-root=".." data-module="5" data-page="module">
+<main class="content">
+
+  <div class="panel">
+    <h2>What you will be able to do</h2>
+    <ul>
+      <li>Deploy the Google tag for a GA4 property through GTM.</li>
+      <li>Send GA4 events with parameters, and avoid double counting with Enhanced Measurement.</li>
+      <li>Implement the ecommerce funnel from product list to purchase.</li>
+      <li>Validate hits in Tag Assistant, the Network tab, and GA4 DebugView.</li>
+    </ul>
+  </div>
+
+  <div class="callout verify">
+    <h4>This area changes often</h4>
+    <p>Google renames and rearranges GA4 and Google tag settings regularly. The concepts in this course are stable, but button labels and menu locations may differ from what you see. Treat the Google Analytics and Tag Manager Help Centers as the source of truth.</p>
+  </div>
+
+  <section class="lesson">
+    <h2>The Google tag and your GA4 property</h2>
+    <p>Google Analytics 4 organises data as <strong>account</strong>, then <strong>property</strong>, then <strong>data stream</strong>. A web data stream has a <strong>measurement ID</strong> in the form <code>G-XXXXXXXXXX</code>.</p>
+    <p>In GTM, the <strong>Google tag</strong> is the tag type that connects a page to a Google destination such as a GA4 data stream. It loads Google's library, sets configuration, and by default sends a <code>page_view</code> event. Individual events are then sent with separate <strong>Google Analytics: GA4 Event</strong> tags that reference the same measurement ID.</p>
+    <ul>
+      <li>Fire the Google tag on the <strong>Initialization: All Pages</strong> trigger so it is ready before event tags.</li>
+      <li>Store the measurement ID in a <strong>Constant</strong> variable and reference it everywhere.</li>
+      <li>Shared parameters can be kept in a <strong>Google tag: Event Settings</strong> variable and attached to many event tags.</li>
+    </ul>
+    <h3>Enhanced Measurement</h3>
+    <p>A GA4 web stream can collect some events automatically: page views, scrolls, outbound clicks, site search, video engagement, file downloads, and form interactions. This is convenient, but if you also build GTM tags for the same interactions you will count them twice. Decide per interaction which source you trust, and switch the other off.</p>
+    <div class="pair">
+      <div class="callout analogy">
+        <h4>Everyday analogy</h4>
+        <p>Joining a library works in two steps. First you register once and receive a membership card with your number on it. After that, every book you borrow is recorded against that number. The Google tag is the registration that establishes the connection. Event tags are the individual loans, each one referencing the same membership number.</p>
+      </div>
+      <div class="callout brand">
+        <h4>Brand scenario: Peakstream (fictional)</h4>
+        <p>Peakstream's page view numbers doubled overnight. The cause: a developer had added the Google tag directly in the site code while the same measurement ID was already configured in GTM. The analyst spotted two <code>page_view</code> requests per page load in the Network tab, the hard-coded snippet was removed, and a note was added to the team's checklist: one destination, one installation method.</p>
+      </div>
+    </div>
+    <div class="lab">
+      <h4><span>Lab</span>Connect the practice site to a training GA4 property</h4>
+      <ol>
+        <li>In Google Analytics, create a property named <code>Kettle and Leaf Local</code> for training. When asked for a reporting time zone and currency, choose deliberately: these affect how reports are bucketed and displayed.</li>
+        <li>Create a <strong>Web</strong> data stream and copy the measurement ID. For the website URL, try <code>localhost:8080</code>. I am not certain the form accepts a localhost address in every version of the interface: if it is rejected, enter a domain you control. To the best of my knowledge the stream URL is descriptive and does not restrict which hostnames can send data, but confirm this in the GA4 Help Center.</li>
+        <li>In the stream's Enhanced Measurement settings, leave page views on and switch the others off for now. You will track those interactions yourself.</li>
+        <li>In GTM, create a Constant variable <code>Const - GA4 Measurement ID</code> holding the ID.</li>
+        <li>Create a tag of type <strong>Google tag</strong> named <code>Google tag - GA4 - Init</code>. Set the Tag ID to <code>{{Const - GA4 Measurement ID}}</code> and attach the <strong>Initialization: All Pages</strong> trigger.</li>
+        <li>Preview. Confirm the tag fires on the Initialization event. In DevTools, filter the Network tab by <code>collect</code> and find a request whose <code>en</code> parameter is <code>page_view</code>.</li>
+        <li>In GA4, open <strong>Admin</strong>, then <strong>DebugView</strong>. While Preview is connected, your page views should appear there within a short delay.</li>
+      </ol>
+      <p class="expect"><strong>Expected result:</strong> one <code>page_view</code> per page load, visible in Tag Assistant, the Network tab, and DebugView. If you see two, look for a second installation.</p>
+    </div>
+  </section>
+
+  <section class="lesson">
+    <h2>Event tags and parameters</h2>
+    <p>Everything in GA4 is an event. An event has a <strong>name</strong> and a set of <strong>parameters</strong> that describe it. Google groups events into automatically collected events, enhanced measurement events, <strong>recommended events</strong> (names and parameters Google has defined, such as <code>generate_lead</code>, <code>sign_up</code>, and <code>purchase</code>), and custom events you name yourself.</p>
+    <ul>
+      <li>Use a recommended event name whenever one fits. Reports and integrations are built around them.</li>
+      <li>Event names are case sensitive. <code>Add_To_Cart</code> and <code>add_to_cart</code> are different events.</li>
+      <li>A custom parameter does not appear in standard GA4 reports until it is registered as a <strong>custom dimension</strong> or metric in the property.</li>
+      <li><strong>User properties</strong> describe the visitor (for example a loyalty tier), not a single action.</li>
+      <li>Never send personal data such as email addresses or names to GA4 in event parameters.</li>
+    </ul>
+    <p>In GTM, a GA4 Event tag needs the measurement ID, the event name, and a table of parameter names with variables as values. You can also write the event name as <code>{{Event}}</code> and use one tag for several data layer events that share a trigger pattern.</p>
+    <div class="callout verify">
+      <h4>Verify before relying on it</h4>
+      <p>GA4 enforces limits on event name length, the number of parameters per event, and the number of custom dimensions per property. These limits differ between standard and 360 properties and have changed before. Check the current GA4 documentation before designing a schema near any limit.</p>
+    </div>
+    <div class="pair">
+      <div class="callout analogy">
+        <h4>Everyday analogy</h4>
+        <p>A ship's logbook records every notable moment as one line: what happened, and the details that matter for that kind of entry. "Changed course" is followed by the new heading. "Took on supplies" is followed by what and how much. The entry type is the event name. The details are the parameters. A logbook where one officer writes "Changed course" and another writes "course change" becomes hard to analyse, which is why naming rules matter.</p>
+      </div>
+      <div class="callout brand">
+        <h4>Brand scenario: Lumo Fitness (fictional)</h4>
+        <p>Lumo Fitness wants to compare free trial sign-ups by membership plan. Their analyst sends the recommended <code>sign_up</code> event with a custom parameter <code>plan_name</code>. The event shows up in GA4 the same day, but the plan breakdown is missing from reports. The parameter had not been registered. After creating an event-scoped custom dimension for <code>plan_name</code>, the breakdown appears for data collected from that point onward.</p>
+      </div>
+    </div>
+    <div class="lab">
+      <h4><span>Lab</span>Send three GA4 events from the practice site</h4>
+      <ol>
+        <li>Create a tag of type <strong>Google Analytics: GA4 Event</strong> named <code>GA4 - Event - generate_lead</code>. Use your measurement ID constant, the event name <code>generate_lead</code>, and one parameter: <code>lead_topic</code> with a new Data Layer Variable reading <code>lead_topic</code>. Attach the <code>generate_lead</code> Custom Event trigger from Course 4.</li>
+        <li>Create <code>GA4 - Event - newsletter_signup</code> in the same way, with the parameter <code>form_placement</code>.</li>
+        <li>Create <code>GA4 - Event - scroll_depth</code> with the event name <code>scroll</code> and the parameter <code>percent_scrolled</code> set to <code>{{Scroll Depth Threshold}}</code>. Attach your journal scroll trigger from Course 4.</li>
+        <li>Create a <strong>Google tag: Event Settings</strong> variable named <code>GA4 - Shared Event Settings</code> with the parameter <code>content_group</code> set to <code>{{LT - Content Group}}</code>. Attach it to all three event tags.</li>
+        <li>Preview. Submit the contact form, subscribe to the newsletter, and scroll the journal page.</li>
+        <li>For each event, check Tag Assistant (tag fired once), the Network tab (find the request and read the <code>en</code> parameter and the parameters that follow), and DebugView (click the event to see its parameters).</li>
+        <li>In GA4 Admin, register <code>lead_topic</code> as an event-scoped custom dimension.</li>
+      </ol>
+      <p class="expect"><strong>Expected result:</strong> three events in DebugView, each carrying its own parameter and the shared <code>content_group</code>. Remove your Course 4 probe tags for these triggers now that real tags use them.</p>
+    </div>
+  </section>
+
+  <section class="lesson">
+    <h2>Ecommerce tracking</h2>
+    <p>GA4's ecommerce reports are driven by a set of recommended events that follow the shopper through the funnel:</p>
+    <div class="table-scroll">
+    <table>
+      <thead><tr><th>Event</th><th>Moment</th><th>Key parameters</th></tr></thead>
+      <tbody>
+        <tr><td><code>view_item_list</code></td><td>A list of products is shown</td><td><code>item_list_name</code>, <code>items</code></td></tr>
+        <tr><td><code>view_item</code></td><td>A product page is viewed</td><td><code>currency</code>, <code>value</code>, <code>items</code></td></tr>
+        <tr><td><code>add_to_cart</code></td><td>A product is added to the cart</td><td><code>currency</code>, <code>value</code>, <code>items</code></td></tr>
+        <tr><td><code>begin_checkout</code></td><td>Checkout starts</td><td><code>currency</code>, <code>value</code>, <code>items</code></td></tr>
+        <tr><td><code>purchase</code></td><td>An order is confirmed</td><td><code>transaction_id</code>, <code>currency</code>, <code>value</code>, <code>tax</code>, <code>shipping</code>, <code>items</code></td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p>Each entry in <code>items</code> describes one product line with keys such as <code>item_id</code>, <code>item_name</code>, <code>item_category</code>, <code>price</code>, and <code>quantity</code>.</p>
+    <p>When the site pushes these events in the documented structure under an <code>ecommerce</code> key, the GA4 Event tag can read the whole object for you: under More Settings, then Ecommerce, tick <strong>Send Ecommerce data</strong> and choose <strong>Data Layer</strong> as the source. You do not map each field by hand.</p>
+    <h3>Three rules that protect revenue data</h3>
+    <ul>
+      <li><strong>Unique transaction ID.</strong> GA4 uses it to de-duplicate purchases. Without it, a reloaded confirmation page counts as a second sale.</li>
+      <li><strong>Fire once.</strong> The site should push <code>purchase</code> once per order, not every time the confirmation page is viewed.</li>
+      <li><strong>Always send currency with value.</strong> A value without a currency is not usable as revenue.</li>
+    </ul>
+    <div class="pair">
+      <div class="callout analogy">
+        <h4>Everyday analogy</h4>
+        <p>A supermarket receipt has a unique receipt number, one line per product with quantity and price, and totals for tax and the amount paid. If the till printed the same receipt twice, the accountant would spot the repeated number and count it once. A receipt with a total but no lines tells the manager nothing about which products sell. The purchase event is that receipt.</p>
+      </div>
+      <div class="callout brand">
+        <h4>Brand scenario: Kettle &amp; Leaf (fictional)</h4>
+        <p>Kettle &amp; Leaf's GA4 revenue ran higher than their order system's total. Shoppers were bookmarking the confirmation page to check delivery details, and each revisit pushed <code>purchase</code> again. Some pushes also had no transaction ID. The developers changed the page to push the event only on the first view of each order, always with the order number. The two totals then moved closely together, with the remaining gap explained by returns and visitors who declined analytics cookies.</p>
+      </div>
+    </div>
+    <div class="lab">
+      <h4><span>Lab</span>Implement the full funnel</h4>
+      <ol>
+        <li>In <code>practice-site/js/datalayer.js</code>, implement the remaining hooks: <code>viewItemList</code>, <code>beginCheckout</code>, and <code>purchase</code>. Clear <code>ecommerce</code> before each push. The <code>order</code> object passed to <code>purchase</code> has <code>id</code>, <code>items</code>, <code>value</code>, <code>shipping</code>, <code>tax</code>, and <code>currency</code>. Compare with the solutions file only after testing.</li>
+        <li>In GTM, create one Custom Event trigger named <code>CE - Ecommerce Events</code>. Tick "Use regex matching" and enter <code>^(view_item_list|view_item|add_to_cart|begin_checkout|purchase)$</code>.</li>
+        <li>Enable the built-in variable <strong>Event</strong>.</li>
+        <li>Create one tag <code>GA4 - Event - Ecommerce</code> with the event name <code>{{Event}}</code>, "Send Ecommerce data" ticked with the Data Layer source, and the trigger from step 2.</li>
+        <li>Preview and place a complete practice order: home, product, add to cart, cart, checkout, confirmation.</li>
+        <li>In DebugView, confirm all five events and open <code>purchase</code> to inspect the items.</li>
+        <li>Reload the confirmation page. Confirm that no second <code>purchase</code> is pushed, then read the thank-you section of <code>practice-site/js/site.js</code> to see how the site prevents it.</li>
+        <li>Publish as <code>v2 - GA4 base, events, ecommerce</code>.</li>
+      </ol>
+      <p class="expect"><strong>Expected result:</strong> one tag and one trigger deliver the whole funnel, each event carries its items, and reloading the confirmation page does not create a duplicate purchase.</p>
+    </div>
+  </section>
+
+  <div class="panel takeaways">
+    <h2>Key takeaways</h2>
+    <ul>
+      <li>The Google tag establishes the connection. GA4 Event tags send individual events.</li>
+      <li>One destination, one installation method. Hard-coded plus GTM means double counting.</li>
+      <li>Prefer recommended event names, and register custom parameters as custom dimensions.</li>
+      <li>A clean ecommerce data layer lets one GA4 tag handle the whole funnel.</li>
+      <li>Purchases need a unique transaction ID, a single push per order, and a currency.</li>
+    </ul>
+  </div>
+
+</main>
+<script src="../assets/js/course-data.js"></script>
+<script src="../assets/js/course.js"></script>
+</body>
+</html>

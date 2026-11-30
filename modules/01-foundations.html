@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Course 1: Tag Management Foundations | GTM 2026</title>
+  <link rel="stylesheet" href="../assets/css/course.css">
+</head>
+<body data-root=".." data-module="1" data-page="module">
+<main class="content">
+
+  <div class="panel">
+    <h2>What you will be able to do</h2>
+    <ul>
+      <li>Explain in plain language what a tag management system does and what it does not do.</li>
+      <li>Describe how tags, triggers, and variables work together.</li>
+      <li>Create a Tag Manager account and a web container for training.</li>
+      <li>Draft a one-page measurement plan before touching the tool.</li>
+    </ul>
+  </div>
+
+  <section class="lesson">
+    <h2>What a tag management system solves</h2>
+    <p>A <strong>tag</strong> is a small piece of code that sends information from a website or app to another system: an analytics tool, an advertising platform, a customer engagement platform. Without a tag management system, every one of those snippets is pasted into the site's source code by a developer, and every change waits for a release.</p>
+    <p>Google Tag Manager (GTM) replaces all of those individual snippets with <strong>one container snippet</strong>. After that, marketing and analytics teams add, change, and remove tags from a web interface, with version history, a preview mode, and permissions.</p>
+    <p>GTM does not store or report on data. It is a delivery system. Reports live in the destination tools, such as Google Analytics 4.</p>
+    <div class="pair">
+      <div class="callout analogy">
+        <h4>Everyday analogy</h4>
+        <p>Think of the electrical panel in a house. Without one, every new appliance would need an electrician to run a fresh cable from the street. With a panel, the mains connection is made once, and afterwards you add or switch off circuits from a single, labelled board.</p>
+        <p>The container snippet is the mains connection. GTM is the panel.</p>
+      </div>
+      <div class="callout brand">
+        <h4>Brand scenario: Kettle &amp; Leaf (fictional)</h4>
+        <p>Kettle &amp; Leaf, an online tea retailer, wants to measure a seasonal campaign. Their developers release on a fixed cycle, so each new tracking snippet waits in a queue. The team installs one GTM container during a regular release. From then on, the analyst adds the campaign's analytics events and ad conversion tags from the GTM interface, previews them, and publishes without another code release.</p>
+      </div>
+    </div>
+    <h3>What GTM does not remove</h3>
+    <ul>
+      <li><strong>Developer involvement.</strong> A reliable data layer (Course 3) still needs developer work.</li>
+      <li><strong>Responsibility.</strong> Code published through GTM runs on every visitor's browser. A bad tag can break a page or leak data.</li>
+      <li><strong>Privacy obligations.</strong> Consent requirements apply regardless of how a tag is deployed (Course 8).</li>
+    </ul>
+    <div class="lab">
+      <h4><span>Lab</span>Spot the tags on a site you use</h4>
+      <ol>
+        <li>Open any large public website in Chrome and open DevTools (F12), then the <strong>Network</strong> tab.</li>
+        <li>Reload the page and type <code>gtm.js</code> in the filter box. A match means the site loads a GTM container.</li>
+        <li>Clear the filter and type <code>collect</code>. Requests containing this word are often analytics hits.</li>
+        <li>Write down three third-party domains you see receiving requests.</li>
+      </ol>
+      <p class="expect"><strong>Expected result:</strong> you can point to the single request that loads a container and to several requests it caused. You are only observing here. Do not attempt to change anything on a site you do not own.</p>
+    </div>
+  </section>
+
+  <section class="lesson">
+    <h2>Tags, triggers, and variables</h2>
+    <p>Everything you build in GTM is made of three parts.</p>
+    <div class="table-scroll">
+    <table>
+      <thead><tr><th>Part</th><th>Question it answers</th><th>Example</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Tag</strong></td><td>What should happen?</td><td>Send a "purchase" event to Google Analytics 4.</td></tr>
+        <tr><td><strong>Trigger</strong></td><td>When should it happen?</td><td>When the order confirmation page reports a completed order.</td></tr>
+        <tr><td><strong>Variable</strong></td><td>With which details?</td><td>The order ID, the order value, the currency.</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p>A tag with no trigger never fires. A trigger evaluates conditions, and those conditions compare variables to values, for example "Page Path contains /thank-you". Variables are also used inside tags to fill in dynamic values.</p>
+    <p>GTM reacts to <strong>events</strong>. Every time something happens (the container loads, the page finishes loading, a visitor clicks, the site pushes a message into the data layer), GTM re-evaluates every trigger. This "event, then evaluate" loop is the single most important idea in the tool.</p>
+    <div class="pair">
+      <div class="callout analogy">
+        <h4>Everyday analogy</h4>
+        <p>A smart home routine: "When the front door opens after sunset, turn on the hallway light at 60% brightness."</p>
+        <p>The light switching on is the tag. "Front door opens after sunset" is the trigger. "60%" and "after sunset" are variables. Change the brightness and you have not changed the rule, only a value inside it.</p>
+      </div>
+      <div class="callout brand">
+        <h4>Brand scenario: Lumo Fitness (fictional)</h4>
+        <p>Lumo Fitness sells gym memberships online. The growth team wants to know which plan visitors pick. They build one tag ("send plan_selected to analytics"), one trigger ("click on any button with the class plan-select"), and one variable ("the plan name stored on the clicked button"). When a fourth plan launches, nothing in GTM needs to change, because the variable reads the plan name from whichever button was clicked.</p>
+      </div>
+    </div>
+    <div class="lab">
+      <h4><span>Lab</span>Break three requirements into tag, trigger, variable</h4>
+      <ol>
+        <li>Open the practice site folder and read <code>practice-site/index.html</code> in a text editor. You do not need to run it yet.</li>
+        <li>For each requirement below, write the tag, the trigger, and the variables in a table:
+          <ul>
+            <li>"Tell analytics whenever someone subscribes to the newsletter."</li>
+            <li>"Tell the ad platform when an order is placed, with its value."</li>
+            <li>"Record which tea was added to the cart."</li>
+          </ul>
+        </li>
+        <li>Keep the table. You will build all three later in the path.</li>
+      </ol>
+      <p class="expect"><strong>Expected result:</strong> nine cells filled in. If a trigger cell says "when the page loads" for all three, revisit it: two of the three are interactions, not page loads.</p>
+    </div>
+  </section>
+
+  <section class="lesson">
+    <h2>Accounts, containers, workspaces, and versions</h2>
+    <p>GTM is organised as a hierarchy:</p>
+    <ul>
+      <li><strong>Account:</strong> usually one per company. Access can be granted at this level.</li>
+      <li><strong>Container:</strong> usually one per website or app. Container types include Web, iOS, Android, AMP, and Server. This path uses a <strong>Web</strong> container, and Course 10 introduces Server containers.</li>
+      <li><strong>Workspace:</strong> a draft area inside a container where you make changes without affecting the live site.</li>
+      <li><strong>Version:</strong> a saved snapshot of the container. Publishing makes a version live. Any earlier version can be published again to roll back.</li>
+    </ul>
+    <p>The container ID, in the form <code>GTM-XXXXXXX</code>, identifies which container a website loads.</p>
+    <div class="pair">
+      <div class="callout analogy">
+        <h4>Everyday analogy</h4>
+        <p>A publishing house (account) produces several magazines (containers). Each issue is written as a draft on an editor's desk (workspace). Only when the editor signs it off does it go to print (publish), and every printed issue is kept in the archive (versions), so a faulty issue can be replaced by reprinting the previous one.</p>
+      </div>
+      <div class="callout brand">
+        <h4>Brand scenario: Farely (fictional)</h4>
+        <p>Farely, a travel booking group, runs a flights site and a hotels site built by different teams. They create one GTM account with two web containers so that each site has its own tags, release rhythm, and permissions. The flights agency receives publish rights on the flights container only. A shared naming convention (Course 9) keeps both containers readable by the central analytics team.</p>
+      </div>
+    </div>
+    <div class="callout verify">
+      <h4>Verify before relying on it</h4>
+      <p>Interface labels, the number of workspaces available on the free product, and account limits change over time. Check the current Tag Manager Help Center for limits before quoting them to a client.</p>
+    </div>
+    <div class="lab">
+      <h4><span>Lab</span>Create your training account and container</h4>
+      <ol>
+        <li>Sign in at <code>tagmanager.google.com</code> with a Google account you are allowed to use for training.</li>
+        <li>Create an <strong>account</strong> named <code>GTM 2026 Training</code>. Do not reuse a client account.</li>
+        <li>Create a <strong>container</strong> named <code>Kettle and Leaf Local</code> with the target platform <strong>Web</strong>.</li>
+        <li>Read and decide on the terms of service yourself. Accepting terms is your decision, not something to click through.</li>
+        <li>GTM shows the install snippet. Close the dialog for now and note your container ID.</li>
+        <li>Open <strong>Variables</strong>, then <strong>Configure</strong> under Built-In Variables, and look through the list without changing it.</li>
+      </ol>
+      <p class="expect"><strong>Expected result:</strong> an empty web container with a default workspace, and a container ID written down for Course 2.</p>
+    </div>
+    <h3>Start with a measurement plan</h3>
+    <p>Before building, write down what the business wants to learn. A minimal plan has four columns: business question, event name, the details needed with it, and where the data goes. For Kettle &amp; Leaf, one row could be: "Which teas are added to carts?", <code>add_to_cart</code>, "item ID, name, price, quantity", "GA4 and the ad platform". You will extend this plan in every course.</p>
+  </section>
+
+  <div class="panel takeaways">
+    <h2>Key takeaways</h2>
+    <ul>
+      <li>GTM delivers tags. It does not store or report data.</li>
+      <li>Every implementation is a combination of tag (what), trigger (when), and variable (which details).</li>
+      <li>GTM evaluates triggers each time an event occurs.</li>
+      <li>Work happens in workspaces. Publishing creates a version, and versions make rollback possible.</li>
+      <li>A measurement plan comes before any configuration.</li>
+    </ul>
+  </div>
+
+</main>
+<script src="../assets/js/course-data.js"></script>
+<script src="../assets/js/course.js"></script>
+</body>
+</html>

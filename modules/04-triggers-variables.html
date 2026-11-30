@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Course 4: Triggers and Variables in Depth | GTM 2026</title>
+  <link rel="stylesheet" href="../assets/css/course.css">
+</head>
+<body data-root=".." data-module="4" data-page="module">
+<main class="content">
+
+  <div class="panel">
+    <h2>What you will be able to do</h2>
+    <ul>
+      <li>Choose the right page lifecycle trigger for a tag.</li>
+      <li>Track clicks, forms, scrolling, element visibility, and URL changes without developer help where that is appropriate.</li>
+      <li>Decide when an automatic trigger is good enough and when a data layer event is the better choice.</li>
+      <li>Use built-in and user-defined variables, lookup tables, and trigger exceptions.</li>
+    </ul>
+  </div>
+
+  <section class="lesson">
+    <h2>Page and lifecycle triggers</h2>
+    <p>A page does not load in one instant. GTM exposes five moments, in this order:</p>
+    <div class="table-scroll">
+    <table>
+      <thead><tr><th>Trigger type</th><th>Data layer event</th><th>Fires when</th><th>Typical use</th></tr></thead>
+      <tbody>
+        <tr><td>Consent Initialization</td><td><code>gtm.init_consent</code></td><td>Before everything else</td><td>Setting consent defaults (Course 8)</td></tr>
+        <tr><td>Initialization</td><td><code>gtm.init</code></td><td>Before other page triggers</td><td>The Google tag and other setup tags</td></tr>
+        <tr><td>Page View</td><td><code>gtm.js</code></td><td>The container loads</td><td>Tags that do not need page content</td></tr>
+        <tr><td>DOM Ready</td><td><code>gtm.dom</code></td><td>The HTML has been parsed</td><td>Tags that read elements on the page</td></tr>
+        <tr><td>Window Loaded</td><td><code>gtm.load</code></td><td>Images and scripts have finished</td><td>Low-priority tags that can wait</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p>Choosing too early means the information a tag needs may not exist yet. Choosing too late means visitors who leave quickly are never counted. If a tag reads a value that the site pushes to the data layer after the container snippet, a Page View trigger will see it as undefined: use a Custom Event trigger on the site's own event instead.</p>
+    <p>Each trigger can fire on all occurrences or only on some. "Some" adds conditions, for example <em>Page Path starts with /journal</em>.</p>
+    <div class="pair">
+      <div class="callout analogy">
+        <h4>Everyday analogy</h4>
+        <p>A shop opens in stages. First the alarm is switched off and the rules for the day are set. Then the lights and tills come on. Then the doors are unlocked. Then the shelves are fully stocked. Finally the window display is finished. You would not ask the cashier to greet customers before the doors are unlocked, and you would not wait for the window display before switching on the tills.</p>
+      </div>
+      <div class="callout brand">
+        <h4>Brand scenario: Kettle &amp; Leaf (fictional)</h4>
+        <p>A Kettle &amp; Leaf tag needs the product name, which the site pushes to the data layer in a script near the bottom of the page. On a Page View trigger the tag sent an empty name. The analyst moved the tag to a Custom Event trigger on the site's own <code>view_item</code> event, which by definition fires once the value exists. Switching to DOM Ready would also have worked here, but would break if the developers ever load that script later.</p>
+      </div>
+    </div>
+    <div class="lab">
+      <h4><span>Lab</span>See the lifecycle in order</h4>
+      <ol>
+        <li>Create three probe tags of type Custom HTML, each with one line: <code>&lt;script&gt;console.log('Probe: Page View');&lt;/script&gt;</code>, and the same for <code>DOM Ready</code> and <code>Window Loaded</code>.</li>
+        <li>Create a trigger of each type (Page View, DOM Ready, Window Loaded), set to fire on all pages, and attach one to each tag.</li>
+        <li>Preview on <code>http://localhost:8080/journal.html</code> and read the console order.</li>
+        <li>In Tag Assistant, click each of Container Loaded, DOM Ready, and Window Loaded and see which probe fired on which.</li>
+        <li>Edit the DOM Ready trigger to fire only when <code>DLV - page_type</code> equals <code>journal</code>. Preview again and visit the home page and the journal page.</li>
+        <li>Pause or delete the three probes when you are done, so the container stays tidy.</li>
+      </ol>
+      <p class="expect"><strong>Expected result:</strong> three log lines in lifecycle order, and after step 5 the DOM Ready probe fires on the journal page only.</p>
+    </div>
+  </section>
+
+  <section class="lesson">
+    <h2>Interaction triggers: clicks, forms, scroll, visibility, timer, and history</h2>
+    <p>GTM can listen for common interactions without any change to the site's code.</p>
+    <div class="table-scroll">
+    <table>
+      <thead><tr><th>Trigger</th><th>What it detects</th><th>Watch out for</th></tr></thead>
+      <tbody>
+        <tr><td>Click: All Elements</td><td>A click on anything</td><td>The clicked element may be an icon or a span inside the button. Use "matches CSS selector" with <code>.add-to-cart, .add-to-cart *</code> to cover children.</td></tr>
+        <tr><td>Click: Just Links</td><td>A click on a link</td><td>"Wait for Tags" delays navigation for a short time so tags can finish. Test it carefully.</td></tr>
+        <tr><td>Form Submission</td><td>A browser form submit event</td><td>Many modern forms submit with JavaScript and never raise a standard submit event, or cancel it. "Check Validation" only fires when the default submit action was not prevented.</td></tr>
+        <tr><td>Scroll Depth</td><td>Scrolling past percentages or pixel depths</td><td>Fires once per threshold per page. On short pages several thresholds fire at load.</td></tr>
+        <tr><td>Element Visibility</td><td>A chosen element appearing in the viewport</td><td>Tick "Observe DOM changes" for elements added after the page loads.</td></tr>
+        <tr><td>Timer</td><td>An interval elapsing</td><td>Always set a limit, or it fires for as long as the tab is open.</td></tr>
+        <tr><td>History Change</td><td>The URL changing without a page load</td><td>Essential for single-page applications. May fire more than once per screen.</td></tr>
+        <tr><td>YouTube Video</td><td>Start, progress, and completion of embedded YouTube videos</td><td>Only works for YouTube embeds.</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p>These triggers rely on <strong>built-in variables</strong> such as Click Element, Click Classes, Click ID, Click URL, Click Text, Form ID, Scroll Depth Threshold, and New History Fragment. Most are switched off in a new container. Enable them under Variables, then Configure.</p>
+    <h3>Automatic trigger or data layer event?</h3>
+    <p>Automatic triggers are quick, but they depend on the page's markup. Use them for low-risk measurements such as outbound links or scroll depth. For anything a business decision or an ad budget depends on (leads, sign-ups, purchases), ask for a data layer event pushed by the site at the moment of confirmed success. A click on "Submit" is not the same as a successful submission.</p>
+    <div class="pair">
+      <div class="callout analogy">
+        <h4>Everyday analogy</h4>
+        <p>A shop has a door chime that counts people entering, a sensor that notices someone standing at the display, and a till that records actual sales. The chime and the sensor are cheap and useful, but the owner would never calculate takings from the door chime. Automatic triggers are the chime and the sensor. The data layer event is the till.</p>
+      </div>
+      <div class="callout brand">
+        <h4>Brand scenario: Harborline Insurance (fictional)</h4>
+        <p>Harborline Insurance counted leads with a click trigger on the quote form's submit button. Reported leads were noticeably higher than the leads in their CRM, because the click also fired when validation failed. They replaced it with a <code>generate_lead</code> data layer event pushed only after the server accepted the form. The two numbers then lined up closely enough for the media team to trust them.</p>
+      </div>
+    </div>
+    <div class="lab">
+      <h4><span>Lab</span>Six interaction triggers on the practice site</h4>
+      <ol>
+        <li>Enable all built-in variables in the <strong>Clicks</strong>, <strong>Forms</strong>, <strong>Scrolling</strong>, <strong>Visibility</strong>, and <strong>History</strong> groups.</li>
+        <li><strong>Button clicks:</strong> create a Click: All Elements trigger that fires when Click Element <em>matches CSS selector</em> <code>.add-to-cart, .add-to-cart *</code>. Attach a probe tag that logs <code>{{Click Text}}</code>. Preview on the home page.</li>
+        <li><strong>Outbound links:</strong> create a Click: Just Links trigger that fires when Click URL <em>does not contain</em> <code>localhost</code> and Click URL <em>starts with</em> <code>http</code>. Test with the external link on the journal page and in the footer.</li>
+        <li><strong>Scroll depth:</strong> create a Scroll Depth trigger with vertical percentages <code>25, 50, 75, 90</code>, limited to pages where <code>DLV - page_type</code> equals <code>journal</code>. Scroll the journal page slowly and watch the timeline.</li>
+        <li><strong>Element visibility:</strong> create an Element Visibility trigger for the ID <code>promo-banner</code>, firing once per page. Test on the home page.</li>
+        <li><strong>Forms:</strong> create a Form Submission trigger with Form ID equals <code>checkout-form</code> and "Check Validation" ticked. Complete a practice checkout. Then untick "Check Validation" and try again. Open <code>practice-site/js/site.js</code>, find the checkout submit handler, and explain the difference you observed.</li>
+        <li><strong>History change:</strong> create a History Change trigger and step through the tea finder. Look at the New History Fragment and Page URL variables on each event.</li>
+        <li><strong>The reliable way:</strong> implement the <code>generateLead</code> and <code>newsletterSignup</code> hooks in <code>datalayer.js</code>, then create Custom Event triggers for <code>generate_lead</code> and <code>newsletter_signup</code>. Submit the contact form and compare this with step 6.</li>
+      </ol>
+      <p class="expect"><strong>Expected result:</strong> with "Check Validation" ticked the checkout trigger does not fire, because the site's code cancels the default submit and handles it in JavaScript. The data layer events in step 8 fire exactly once per successful submission.</p>
+    </div>
+  </section>
+
+  <section class="lesson">
+    <h2>Variables, lookup tables, and trigger exceptions</h2>
+    <p>Variables keep a container small and readable. The types you will use most:</p>
+    <div class="table-scroll">
+    <table>
+      <thead><tr><th>Variable type</th><th>Returns</th><th>Example use</th></tr></thead>
+      <tbody>
+        <tr><td>Constant</td><td>A fixed value</td><td>A measurement ID used by many tags, so it is changed in one place</td></tr>
+        <tr><td>Data Layer Variable</td><td>A key from the data layer</td><td>Order value</td></tr>
+        <tr><td>URL</td><td>A part of the address</td><td>The <code>id</code> query parameter on the product page</td></tr>
+        <tr><td>1st Party Cookie</td><td>A cookie value</td><td>A saved preference</td></tr>
+        <tr><td>Auto-Event Variable</td><td>A property of the clicked or submitted element</td><td>The <code>data-product-id</code> attribute of the clicked button</td></tr>
+        <tr><td>DOM Element</td><td>Text or an attribute of an element on the page</td><td>Covered in Course 7</td></tr>
+        <tr><td>Lookup Table</td><td>An output chosen by exact match on an input</td><td>Mapping page type to a content group</td></tr>
+        <tr><td>RegEx Table</td><td>An output chosen by pattern match</td><td>Mapping many URL patterns to a few site sections</td></tr>
+        <tr><td>Custom JavaScript</td><td>Whatever your function returns</td><td>Covered in Course 7</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <h3>Exceptions and firing options</h3>
+    <ul>
+      <li>A tag can have several firing triggers (any one of them fires it) and several <strong>exception</strong> triggers. An exception always wins over a firing trigger, but only if it matches on the same event.</li>
+      <li>Under Advanced Settings, <strong>Tag firing options</strong> decide whether a tag may fire once per event, once per page, or without limit.</li>
+      <li><strong>Tag sequencing</strong> makes one tag fire before or after another, for example a pixel's base code before its event code.</li>
+      <li>A <strong>Trigger Group</strong> fires only when all of its member triggers have fired on the page, for example "scrolled 50%" and "stayed 30 seconds".</li>
+    </ul>
+    <div class="pair">
+      <div class="callout analogy">
+        <h4>Everyday analogy</h4>
+        <p>A cloakroom attendant takes your ticket number and returns your coat. They do not need to know who you are or what the coat looks like: number 47 always maps to hook 47. A Lookup Table works the same way. Hand it an input, and it hands back the matching output, with a default for tickets it does not recognise.</p>
+        <p>An exception is the "staff only" sign on a door: whatever else is true, that door stays closed to the public.</p>
+      </div>
+      <div class="callout brand">
+        <h4>Brand scenario: Farely (fictional)</h4>
+        <p>Farely runs the same container on three country sites, each with its own analytics property. Instead of three copies of every tag, the analyst builds one Lookup Table that takes the Page Hostname and returns the right measurement ID, with the test property as the default. Every tag references the table. An exception trigger on "Page Hostname contains staging" stops advertising tags from firing on the staging sites.</p>
+      </div>
+    </div>
+    <div class="lab">
+      <h4><span>Lab</span>Build reusable variables</h4>
+      <ol>
+        <li>Create a <strong>URL</strong> variable named <code>URL - query id</code> with component type Query and query key <code>id</code>. Preview a product page and check its value.</li>
+        <li>Create an <strong>Auto-Event Variable</strong> named <code>AEV - data-product-id</code> with variable type Element Attribute and attribute name <code>data-product-id</code>. Preview, click an "Add to cart" button, and check the value on the Click event.</li>
+        <li>Create a <strong>Lookup Table</strong> named <code>LT - Content Group</code> with the input <code>{{DLV - page_type}}</code>. Map <code>home</code> and <code>product</code> to <code>Shop</code>, <code>cart</code>, <code>checkout</code>, and <code>purchase</code> to <code>Checkout</code>, <code>journal</code> to <code>Content</code>, and set the default value to <code>Other</code>.</li>
+        <li>Create a <strong>Constant</strong> named <code>Const - Environment</code> with the value <code>local</code>.</li>
+        <li>Add an exception to your add-to-cart click probe: a Click: All Elements trigger that fires when Page Path contains <code>product.html</code>. Confirm the probe now fires from the home grid but not from the product page.</li>
+      </ol>
+      <p class="expect"><strong>Expected result:</strong> four reusable variables with correct values in Preview, and one probe that respects its exception. You will use the lookup table as a GA4 parameter in Course 5.</p>
+    </div>
+  </section>
+
+  <div class="panel takeaways">
+    <h2>Key takeaways</h2>
+    <ul>
+      <li>Pick the earliest lifecycle trigger at which the data your tag needs is guaranteed to exist.</li>
+      <li>Automatic triggers depend on markup. Use data layer events for anything that drives decisions or budgets.</li>
+      <li>A click on a submit button is not a successful submission.</li>
+      <li>Constants and lookup tables remove duplication and make containers easier to maintain.</li>
+      <li>Exceptions override firing triggers when both match on the same event.</li>
+    </ul>
+  </div>
+
+</main>
+<script src="../assets/js/course-data.js"></script>
+<script src="../assets/js/course.js"></script>
+</body>
+</html>

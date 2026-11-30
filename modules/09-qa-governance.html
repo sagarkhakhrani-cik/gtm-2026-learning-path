@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Course 9: QA, Debugging, and Governance | GTM 2026</title>
+  <link rel="stylesheet" href="../assets/css/course.css">
+</head>
+<body data-root=".." data-module="9" data-page="module">
+<main class="content">
+
+  <div class="panel">
+    <h2>What you will be able to do</h2>
+    <ul>
+      <li>Diagnose a tag that does not fire, fires twice, or sends wrong values, using a fixed sequence of checks.</li>
+      <li>Use workspaces, versions, and environments to release changes safely and roll back quickly.</li>
+      <li>Apply a naming convention, folder structure, and permission model that scale beyond one person.</li>
+      <li>Run a basic container audit.</li>
+    </ul>
+  </div>
+
+  <section class="lesson">
+    <h2>A debugging workflow that always works</h2>
+    <p>Most tagging problems are found fastest by checking four layers in order, from the site outward. Stop at the first layer where the evidence is wrong.</p>
+    <div class="table-scroll">
+    <table>
+      <thead><tr><th>Layer</th><th>Question</th><th>Where to look</th></tr></thead>
+      <tbody>
+        <tr><td>1. Data layer</td><td>Did the site say the right thing, at the right time, once?</td><td>Tag Assistant's Data Layer tab, or <code>dataLayer</code> in the Console</td></tr>
+        <tr><td>2. Trigger</td><td>Did the trigger's conditions all pass on that event?</td><td>Tag Assistant: click the tag under "Tags Not Fired" and read the ticks and crosses</td></tr>
+        <tr><td>3. Tag and variables</td><td>Did the tag fire with the values you expected?</td><td>Tag Assistant: click the fired tag and switch the display to Values</td></tr>
+        <tr><td>4. Request and destination</td><td>Did a request leave the browser, and did the destination accept it?</td><td>DevTools Network tab, then the vendor's own debugger, such as GA4 DebugView</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <h3>Common symptoms and usual causes</h3>
+    <ul>
+      <li><strong>Fires in Preview but not live:</strong> the change was never published, or was published to a different environment.</li>
+      <li><strong>Fires twice:</strong> two triggers match the same event, the site pushes the event twice, or the same tool is also hard-coded in the page.</li>
+      <li><strong>Value is undefined:</strong> the variable is read on an earlier event than the one that carries the value, or the key name has a typo or different capitalisation.</li>
+      <li><strong>Works for you but not for others:</strong> consent state, an ad blocker, a logged-in state, or a cached page.</li>
+      <li><strong>Tag fired but nothing in the tool:</strong> wrong account ID, a filter in the destination, or normal processing delay in standard reports.</li>
+    </ul>
+    <div class="pair">
+      <div class="callout analogy">
+        <h4>Everyday analogy</h4>
+        <p>When a lamp does not light, an electrician does not start by rewiring the house. They check in order: is the bulb intact, is the lamp switched on, is the socket live, has the fuse tripped. Each check takes seconds and halves the search. A pilot's pre-flight checklist works on the same principle: the same order every time, so nothing is skipped under pressure.</p>
+      </div>
+      <div class="callout brand">
+        <h4>Brand scenario: Peakstream (fictional)</h4>
+        <p>Peakstream's subscription conversions dropped to zero in their ad platform on a Monday. The analyst followed the four layers. The data layer showed the site now pushing <code>Subscribe_Complete</code> where it had previously pushed <code>subscribe_complete</code>, after a weekend release. The trigger, which matches case exactly, no longer fired. A quick trigger fix restored tracking the same morning, and the developers reverted the event name in their next release. The team then added the event to the developers' automated tests.</p>
+      </div>
+    </div>
+    <div class="lab">
+      <h4><span>Lab</span>Break it, then diagnose it</h4>
+      <ol>
+        <li>Ask a colleague to introduce two faults from the list below into your workspace or your local <code>datalayer.js</code> without telling you which. If you are working alone, pick two with your eyes closed and come back after a break.
+          <ul>
+            <li>Rename the event in the <code>addToCart</code> push to <code>Add_To_Cart</code>.</li>
+            <li>Change the Data Layer Variable key <code>ecommerce.value</code> to <code>ecommerce.Value</code>.</li>
+            <li>Add the All Pages trigger to the GA4 ecommerce tag in addition to its existing trigger.</li>
+            <li>Remove the <code>dataLayer.push({ ecommerce: null })</code> line before <code>begin_checkout</code>.</li>
+            <li>Change the measurement ID constant by one character.</li>
+          </ul>
+        </li>
+        <li>Place a practice order in Preview and work through the four layers. Write down the layer at which you found each fault and the evidence.</li>
+        <li>Fix both faults and confirm with a clean order.</li>
+      </ol>
+      <p class="expect"><strong>Expected result:</strong> a short incident note for each fault: symptom, layer, cause, fix. This is the format to use on real projects.</p>
+    </div>
+  </section>
+
+  <section class="lesson">
+    <h2>Workspaces, versions, and environments</h2>
+    <p>GTM has a release process built in. Using it properly is what separates a controlled change from an incident.</p>
+    <ul>
+      <li><strong>Workspaces</strong> let several people work on separate changes at once. When someone else publishes, your workspace must be updated, and GTM flags conflicts for you to resolve.</li>
+      <li><strong>Versions</strong> are snapshots. Give every version a meaningful name and a description of what changed and why. To roll back, open the Versions list and publish the last known good version.</li>
+      <li><strong>Environments</strong> let you publish a version to a test site before production. Each custom environment has its own install snippet, which is placed on the matching server (for example staging).</li>
+      <li><strong>Preview links</strong> can be shared so a colleague or client can see a draft on their own browser.</li>
+      <li><strong>Export and import</strong> under Admin lets you save a container as a file, copy a setup between containers, or keep an offline backup.</li>
+    </ul>
+    <h3>A release routine</h3>
+    <ol>
+      <li>One workspace per change, named after the ticket or purpose.</li>
+      <li>Build, then test in Preview on local or staging.</li>
+      <li>A second person reviews the change list in the workspace.</li>
+      <li>Publish with a clear version name and notes.</li>
+      <li>Verify on the live site immediately, and again in the destination tool the next day.</li>
+      <li>Know the rollback version before you publish.</li>
+    </ol>
+    <div class="callout verify">
+      <h4>Verify before relying on it</h4>
+      <p>The free version of Tag Manager limits the number of concurrent workspaces (three at the time of writing, as far as I know), and formal approval workflows are a feature of Tag Manager 360. Check current limits and editions before promising a client a particular process.</p>
+    </div>
+    <div class="pair">
+      <div class="callout analogy">
+        <h4>Everyday analogy</h4>
+        <p>A newspaper moves a story from the reporter's draft, to the editor's desk, to a proof page, to the printed edition. Yesterday's edition is always in the archive. If a serious error is printed, the paper does not rewrite the article at the press: it reprints from the last correct plate and fixes the story in the next edition. Workspace, review, environment, version, rollback.</p>
+      </div>
+      <div class="callout brand">
+        <h4>Brand scenario: Tavolo (fictional)</h4>
+        <p>On a Friday evening, Tavolo's support team reports that the booking confirmation page is blank for some visitors. The analyst on call sees that a container version was published an hour earlier. Without investigating the cause, they publish the previous version, and the reports stop. On Monday the team finds that a new Custom HTML tag threw an error in one browser. They add two rules: no publishing late on a Friday, and every version note must name the rollback version.</p>
+      </div>
+    </div>
+    <div class="lab">
+      <h4><span>Lab</span>Practise a release and a rollback</h4>
+      <ol>
+        <li>Create a new workspace named <code>LAB-9 Journal CTA click</code>.</li>
+        <li>In it, add a GA4 Event tag <code>select_promotion</code> triggered by a click on the element with ID <code>article-cta</code> on the journal page, with the parameter <code>promotion_name</code> set to <code>journal_assam_cta</code>.</li>
+        <li>Open the workspace's change list and read it as a reviewer would. Preview and test.</li>
+        <li>Publish with the version name <code>v4 - Journal CTA click</code> and a description that includes "Rollback: v3".</li>
+        <li>Open Admin, then Environments. Read how a custom environment's snippet differs from the live one. You do not need to create one.</li>
+        <li>Now practise rollback: open Versions, choose v3, and publish it. Confirm in a normal browser window that the CTA click no longer sends an event.</li>
+        <li>Publish v4 again to restore your work.</li>
+        <li>Export the container as a file from Admin and store it with your course notes.</li>
+      </ol>
+      <p class="expect"><strong>Expected result:</strong> you have performed a rollback and a restore, and timed how long each took. On a training container this is safe. On a client container, publishing and rolling back are production changes that need the container owner's approval.</p>
+    </div>
+  </section>
+
+  <section class="lesson">
+    <h2>Naming, permissions, documentation, and audits</h2>
+    <p>Containers outlive the people who build them. Governance is what lets the next person understand the container in ten minutes instead of two days.</p>
+    <h3>Naming convention</h3>
+    <p>Pick one pattern and apply it without exceptions. The pattern used in this path:</p>
+    <div class="table-scroll">
+    <table>
+      <thead><tr><th>Item</th><th>Pattern</th><th>Example</th></tr></thead>
+      <tbody>
+        <tr><td>Tag</td><td>Platform - Type - Detail</td><td><code>GA4 - Event - generate_lead</code></td></tr>
+        <tr><td>Trigger</td><td>Type prefix - Detail</td><td><code>CE - purchase</code>, <code>Click - Add to Cart</code></td></tr>
+        <tr><td>Variable</td><td>Type prefix - Detail</td><td><code>DLV - ecommerce.value</code>, <code>cJS - Product Price</code>, <code>Const - GA4 Measurement ID</code></td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p>Use <strong>folders</strong> to group items by platform or by project, and the <strong>notes</strong> field on tags to record owner, ticket, and date.</p>
+    <h3>Permissions</h3>
+    <p>Container permissions are Read, Edit, Approve, and Publish. Give each person the lowest level that lets them do their job. Few people should be able to publish, and nobody should publish their own unreviewed Custom HTML. Review the user list regularly and remove people and agencies who have left.</p>
+    <h3>Performance and security</h3>
+    <ul>
+      <li>Every tag adds work for the visitor's browser. Remove tags for tools and campaigns that have ended.</li>
+      <li>Keep an allow list of approved vendors and script domains.</li>
+      <li>Treat the container as part of the site's security surface: whoever can publish can run code on every page.</li>
+    </ul>
+    <h3>A basic audit</h3>
+    <ol>
+      <li>Inventory: every tag with category, owner, trigger, and consent setting.</li>
+      <li>Usage: tags with no triggers, triggers used by no tags, variables referenced nowhere.</li>
+      <li>Duplicates: the same destination deployed twice, in GTM or hard-coded.</li>
+      <li>Risk: every Custom HTML tag read and justified.</li>
+      <li>Access: users, roles, and last activity.</li>
+      <li>Process: are versions named and described, and can anyone say what the rollback version is?</li>
+    </ol>
+    <div class="pair">
+      <div class="callout analogy">
+        <h4>Everyday analogy</h4>
+        <p>A professional kitchen labels every container with its contents and date, stores things in fixed places, and throws out what has expired. A new chef can start a shift and find the stock within minutes. A home fridge full of unlabelled boxes works fine for the one person who filled it, until they go on holiday. Naming conventions are the labels, folders are the shelves, and the audit is the weekly clear-out.</p>
+      </div>
+      <div class="callout brand">
+        <h4>Brand scenario: Farely (fictional)</h4>
+        <p>Farely inherited a container from a previous agency with tags named "New Tag 3" and "test - do not delete". Nobody dared remove anything. The new team ran an audit, renamed every item to a convention, moved items into folders by platform, and paused every tag whose owner could not be identified. After an agreed observation period with no complaints, the paused tags were deleted. Publish rights were reduced to two named people.</p>
+      </div>
+    </div>
+    <div class="lab">
+      <h4><span>Lab</span>Audit and tidy your own container</h4>
+      <ol>
+        <li>Rename every tag, trigger, and variable you have created to the convention above.</li>
+        <li>Create folders: <code>GA4</code>, <code>Advertising</code>, <code>PixelPal</code>, <code>Utilities</code>, <code>Lab probes</code>. Move every item into one.</li>
+        <li>Delete the lab probe tags and any triggers and variables that nothing uses any more. GTM shows where each item is referenced.</li>
+        <li>Add a note to each remaining tag: owner (you), purpose, and the course it came from.</li>
+        <li>Open Admin, then User Management, and read the permission levels available at account and container level.</li>
+        <li>Fill in the six-point audit for your container and publish the tidy state as <code>v5 - Governance tidy-up</code>.</li>
+      </ol>
+      <p class="expect"><strong>Expected result:</strong> a container that a stranger could read, and a one-page audit. Keep both: they are inputs to the capstone.</p>
+    </div>
+  </section>
+
+  <div class="panel takeaways">
+    <h2>Key takeaways</h2>
+    <ul>
+      <li>Debug in a fixed order: data layer, trigger, tag and variables, request and destination.</li>
+      <li>One workspace per change, a reviewer, a named version, and a known rollback.</li>
+      <li>Rollback first, investigate second.</li>
+      <li>Consistent names, folders, and notes make a container maintainable.</li>
+      <li>Publish rights are the right to run code on every page. Grant them sparingly.</li>
+    </ul>
+  </div>
+
+</main>
+<script src="../assets/js/course-data.js"></script>
+<script src="../assets/js/course.js"></script>
+</body>
+</html>

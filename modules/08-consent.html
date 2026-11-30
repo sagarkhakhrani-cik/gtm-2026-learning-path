@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Course 8: Consent and Privacy | GTM 2026</title>
+  <link rel="stylesheet" href="../assets/css/course.css">
+</head>
+<body data-root=".." data-module="8" data-page="module">
+<main class="content">
+
+  <div class="panel">
+    <h2>What you will be able to do</h2>
+    <ul>
+      <li>Explain how a visitor's consent choice should control which tags fire.</li>
+      <li>Name the Consent Mode signals and what each one governs.</li>
+      <li>Configure consent settings on tags and test them with a banner on the practice site.</li>
+      <li>Recognise which questions must go to a legal, privacy, or security owner.</li>
+    </ul>
+  </div>
+
+  <div class="callout verify">
+    <h4>This course is not legal advice</h4>
+    <p>Privacy rules differ by country and change over time, and so do Google's consent requirements. This course explains the mechanics in GTM. Which tags need consent, what a banner must say, and what counts as valid consent are decisions for the client's legal or privacy owner. Anything that touches personal data, cross-border transfers, or new vendors should be flagged for privacy and security review.</p>
+  </div>
+
+  <section class="lesson">
+    <h2>Why consent drives tagging</h2>
+    <p>Many tags store or read identifiers on the visitor's device and send behavioural data to third parties. In a growing number of jurisdictions, that requires the visitor's permission first. In practice this turns consent into a technical requirement for the container: a tag must know the visitor's choice <strong>before</strong> it does anything, and must respect a change of mind later.</p>
+    <p>A consent setup has three parts:</p>
+    <ol>
+      <li>A <strong>consent management platform</strong> (CMP), or a custom banner, that asks the visitor and stores the answer.</li>
+      <li>A <strong>signal</strong> that communicates the answer to the tag manager in a standard form.</li>
+      <li><strong>Tag behaviour</strong> that depends on the signal: fire, do not fire, or fire in a limited mode.</li>
+    </ol>
+    <p>Consent also changes your numbers. Visitors who decline are missing or only partially present in analytics and ad platform data. That is the system working as intended, and stakeholders should be told to expect it.</p>
+    <div class="pair">
+      <div class="callout analogy">
+        <h4>Everyday analogy</h4>
+        <p>At a school event, parents sign a photo consent form at the door. The photographer carries the list. Some children may be photographed for the newsletter, some for the classroom wall only, some not at all. The photographer checks the list before each picture, not afterwards, and if a parent changes their answer at lunchtime, the afternoon's pictures follow the new answer.</p>
+      </div>
+      <div class="callout brand">
+        <h4>Brand scenario: Kettle &amp; Leaf (fictional)</h4>
+        <p>Kettle &amp; Leaf starts selling to customers in Europe. An audit finds that every tag in the container fires on page load, before the cookie banner is answered. The analyst pauses the advertising tags, works with the company's privacy adviser to classify each tag by purpose, installs the CMP's template on the Consent Initialization trigger, and adds consent requirements to each tag. Stakeholders are briefed in advance that reported sessions will fall, because some visitors decline.</p>
+      </div>
+    </div>
+    <div class="lab">
+      <h4><span>Lab</span>Classify your container's tags</h4>
+      <ol>
+        <li>List every tag currently in your training container.</li>
+        <li>For each, write its purpose category: strictly necessary, analytics, advertising, or personalisation.</li>
+        <li>For each, write what it stores on the device or sends off the site, as far as you can tell from Preview and the Network tab.</li>
+        <li>Mark any tag where you are unsure. In a real project, that list becomes the agenda for a conversation with the privacy owner.</li>
+      </ol>
+      <p class="expect"><strong>Expected result:</strong> a classification table. You will turn it into consent settings in the third lesson.</p>
+    </div>
+  </section>
+
+  <section class="lesson">
+    <h2>Consent Mode signals</h2>
+    <p>Google's <strong>Consent Mode</strong> is a standard way to tell Google tags, and GTM itself, what the visitor has agreed to. It uses named consent types, each either <code>granted</code> or <code>denied</code>.</p>
+    <div class="table-scroll">
+    <table>
+      <thead><tr><th>Consent type</th><th>Governs</th></tr></thead>
+      <tbody>
+        <tr><td><code>analytics_storage</code></td><td>Storage, such as cookies, used for analytics</td></tr>
+        <tr><td><code>ad_storage</code></td><td>Storage used for advertising</td></tr>
+        <tr><td><code>ad_user_data</code></td><td>Sending user data to Google for advertising purposes</td></tr>
+        <tr><td><code>ad_personalization</code></td><td>Using data for personalised advertising</td></tr>
+        <tr><td><code>functionality_storage</code>, <code>personalization_storage</code>, <code>security_storage</code></td><td>Storage for site features, personalisation, and security</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p>Two commands carry the signal:</p>
+<pre><code>// 1. Before any tag runs: the default, usually "denied" where consent is required
+gtag('consent', 'default', {
+  ad_storage: 'denied',
+  ad_user_data: 'denied',
+  ad_personalization: 'denied',
+  analytics_storage: 'denied',
+  wait_for_update: 500
+});
+
+// 2. When the visitor answers the banner (or a saved answer is restored)
+gtag('consent', 'update', {
+  analytics_storage: 'granted'
+});</code></pre>
+    <p>The default must be set before tags fire. Order is everything: a default that arrives after the Google tag has already run is too late.</p>
+    <h3>Basic and advanced implementations</h3>
+    <ul>
+      <li><strong>Basic:</strong> Google tags are blocked entirely until consent is granted. Nothing is sent before that.</li>
+      <li><strong>Advanced:</strong> Google tags load with the default state. While consent is denied they send limited, cookieless pings, and adjust when consent is granted. This supports modelling in Google's products.</li>
+    </ul>
+    <p>Which of these is acceptable for a given client is a legal decision, not a tagging preference.</p>
+    <div class="pair">
+      <div class="callout analogy">
+        <h4>Everyday analogy</h4>
+        <p>A hotel door hanger has a small set of standard messages: "Do not disturb", "Please clean the room". Every member of staff understands them without a conversation, and the guest can flip the sign at any time. Staff check the sign before knocking. Consent Mode is the door hanger: a short, standard vocabulary that every tag can read, with a sensible default when no sign has been hung yet.</p>
+      </div>
+      <div class="callout brand">
+        <h4>Brand scenario: Lumo Fitness (fictional)</h4>
+        <p>Lumo Fitness's ad platform account showed a warning that conversions from some regions were missing consent signals, and its remarketing audiences for those regions stopped growing. The banner was collecting choices correctly, but only updated the two storage signals. The two advertising data signals were never sent. After the CMP configuration was updated to pass all four, and the result was confirmed in Tag Assistant's Consent tab, the warning cleared.</p>
+      </div>
+    </div>
+    <div class="lab">
+      <h4><span>Lab</span>Switch on consent mode on the practice site</h4>
+      <ol>
+        <li>Open <code>practice-site/js/gtm-config.js</code> and set <code>consentMode: true</code>.</li>
+        <li>Read the consent section of <code>practice-site/js/datalayer.js</code> and all of <code>practice-site/js/consent.js</code>. Identify where the default is set, where the update is sent, and which extra data layer event is pushed after a choice.</li>
+        <li>Clear the site's local storage (DevTools, Application, Local Storage) so no earlier choice is saved, then reload. A banner should appear.</li>
+        <li>Start Preview. In Tag Assistant, select the first event and open the <strong>Consent</strong> tab. Note the on-page default for each consent type.</li>
+        <li>Click "Analytics only" on the banner. Select the new events in the timeline and read the Consent tab again.</li>
+        <li>In the Network tab, find a GA4 <code>collect</code> request sent before your choice and one sent after. Compare their <code>gcs</code> parameters.</li>
+        <li>Use the "Cookie settings" link in the footer to change your choice and watch the signals update.</li>
+      </ol>
+      <p class="expect"><strong>Expected result:</strong> all four signals start as denied and change according to the button you press. To the best of my knowledge the <code>gcs</code> value encodes the ad storage and analytics storage states, for example <code>G100</code> when both are denied and <code>G111</code> when both are granted. Confirm the current encoding in Google's consent documentation.</p>
+    </div>
+  </section>
+
+  <section class="lesson">
+    <h2>Implementing consent in GTM</h2>
+    <p>GTM gives you four tools.</p>
+    <ul>
+      <li><strong>Consent Initialization trigger.</strong> It fires before every other trigger. It is the place for the tag that sets consent defaults, normally a CMP's template from the gallery.</li>
+      <li><strong>Built-in consent checks.</strong> Google's own tag types already know which consent types they need and adjust their behaviour. You can see these on each tag under Advanced Settings, then Consent Settings.</li>
+      <li><strong>Additional consent checks.</strong> For any tag, including Custom HTML pixels, you can require one or more consent types. If they are not granted when the trigger fires, the tag does not fire.</li>
+      <li><strong>Consent Overview.</strong> A screen listing every tag and its consent configuration, enabled in the container settings. Use it to find tags nobody has classified.</li>
+    </ul>
+    <h3>The re-fire problem</h3>
+    <p>Suppose a pixel requires <code>ad_storage</code> and is triggered on page view. A first-time visitor has not answered the banner when the page loads, so the tag is blocked. When they click "Accept" a few seconds later, nothing fires the tag again by itself. The fix is to add a second trigger on the event your CMP pushes after a choice, so the tag gets another chance on the same page. Set the tag to fire once per page so that returning visitors, for whom both triggers succeed, are not counted twice.</p>
+    <div class="callout verify">
+      <h4>Verify before relying on it</h4>
+      <p>My understanding is that tags blocked by an additional consent check are not queued and replayed when consent is later granted. Confirm this in the lab below and against the current Tag Manager documentation, because consent behaviour has been revised several times.</p>
+    </div>
+    <div class="pair">
+      <div class="callout analogy">
+        <h4>Everyday analogy</h4>
+        <p>A nightclub has one rule set at the door before anyone enters: who may go where. Wristbands encode the answer. Inside, each bar checks the wristband before serving, without phoning the door. If a guest upgrades their wristband at the desk, the VIP bar serves them on their next visit. Nobody runs after them with the drink they were refused earlier. Consent Initialization is the door, consent checks are the bars, and the re-fire trigger is the guest walking back to the bar.</p>
+      </div>
+      <div class="callout brand">
+        <h4>Brand scenario: Harborline Insurance (fictional)</h4>
+        <p>After adding consent requirements, Harborline Insurance saw landing page views almost vanish from its paid social pixel, while later pages reported normally. First-time visitors accepted the banner after the page view trigger had already been evaluated. The analyst added the CMP's "consent updated" event as a second trigger on the base pixel tag, limited to once per page. Landing page views returned for consenting visitors only.</p>
+      </div>
+    </div>
+    <div class="lab">
+      <h4><span>Lab</span>Make your tags respect consent</h4>
+      <ol>
+        <li>In GTM, open Admin, then Container Settings, and enable the consent overview. Open it from the Tags screen (the shield icon) and review the list.</li>
+        <li>Open your Google tag and a GA4 Event tag. Under Advanced Settings, then Consent Settings, read the built-in consent checks. Do not add anything to them.</li>
+        <li>On all three PixelPal tags, choose "Require additional consent for tag to fire" and add <code>ad_storage</code>.</li>
+        <li>Clear the site's local storage, start Preview, and load the home page without answering the banner. In Tag Assistant, confirm the PixelPal base tag did not fire and read the reason shown.</li>
+        <li>Click "Accept all". Check whether the base tag fires now.</li>
+        <li>Create a Custom Event trigger <code>CE - consent_choice</code> for the event <code>consent_choice</code> and add it to the PixelPal base tag as a second trigger. Keep "Once per page".</li>
+        <li>Repeat steps 4 and 5. Then reload the page with consent already saved and confirm the base tag fires exactly once.</li>
+        <li>Test "Reject all" from a clean state and place an order. No PixelPal calls should appear in the Lab monitor.</li>
+        <li>Publish as <code>v3 - Consent settings</code>.</li>
+      </ol>
+      <p class="expect"><strong>Expected result:</strong> PixelPal fires only with advertising consent, including on the first page after acceptance, and never twice on one page. The practice banner is a teaching aid. A real project uses a proper CMP, whose template sets the defaults on the Consent Initialization trigger.</p>
+    </div>
+  </section>
+
+  <div class="panel takeaways">
+    <h2>Key takeaways</h2>
+    <ul>
+      <li>Consent must be known before tags act, and tags must follow later changes.</li>
+      <li>Consent Mode expresses choices as granted or denied for named consent types, with a default and updates.</li>
+      <li>Google tags have built-in checks. Other tags need additional consent checks that you configure.</li>
+      <li>Add a trigger on the CMP's update event so blocked tags can fire after consent on the same page.</li>
+      <li>What needs consent is a legal decision. Flag it. Do not decide it alone.</li>
+    </ul>
+  </div>
+
+</main>
+<script src="../assets/js/course-data.js"></script>
+<script src="../assets/js/course.js"></script>
+</body>
+</html>

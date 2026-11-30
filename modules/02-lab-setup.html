@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Course 2: Your Local Lab and Installing GTM | GTM 2026</title>
+  <link rel="stylesheet" href="../assets/css/course.css">
+</head>
+<body data-root=".." data-module="2" data-page="module">
+<main class="content">
+
+  <div class="panel">
+    <h2>What you will be able to do</h2>
+    <ul>
+      <li>Serve the Kettle &amp; Leaf practice website from your own machine.</li>
+      <li>Explain what each part of the container snippet does and where it belongs.</li>
+      <li>Connect Tag Assistant to your local site and read the Preview mode panels.</li>
+      <li>Publish your first container version.</li>
+    </ul>
+  </div>
+
+  <section class="lesson">
+    <h2>Run the practice website locally</h2>
+    <p>Every lab in this path runs on a website that you host on your own computer. This is not optional. A local site gives you three things a live site cannot: full freedom to break things, the ability to edit the site's code (which you need for the data layer), and zero risk to real visitors or real data.</p>
+    <p>The site must be served over <code>http://localhost</code>, not opened by double-clicking the HTML file. Pages opened from a <code>file://</code> address do not handle cookies or Preview mode reliably.</p>
+    <div class="pair">
+      <div class="callout analogy">
+        <h4>Everyday analogy</h4>
+        <p>A restaurant develops new dishes in a test kitchen, not during Saturday dinner service. The test kitchen has the same ovens and the same ingredients, but a burnt sauce there costs nothing and no guest ever tastes it.</p>
+      </div>
+      <div class="callout brand">
+        <h4>Brand scenario: Tavolo (fictional)</h4>
+        <p>Tavolo, a restaurant reservation platform, once had a tracking change published directly to its live booking page, and a script error stopped the "Reserve" button from working during the evening peak. Since then, every tagging change is first built against a developer's local copy of the site, then checked on a staging site, and only then published to production.</p>
+      </div>
+    </div>
+    <div class="lab">
+      <h4><span>Lab</span>Start the Kettle &amp; Leaf site on localhost</h4>
+      <ol>
+        <li>Open a terminal in the <code>practice-site</code> folder of this project.</li>
+        <li>Start a static web server on port 8080. Use whichever tool you have installed:
+<pre><code># Option A: Python 3
+python -m http.server 8080
+
+# Option B: Node.js (downloads the http-server package on first use)
+npx http-server -p 8080</code></pre>
+          The Live Server extension for VS Code also works. If you use it, note the port it reports and use that instead of 8080.</li>
+        <li>Open <code>http://localhost:8080/</code> in Chrome. You should see the Kettle &amp; Leaf home page with four teas.</li>
+        <li>Click through every page: a product, the cart, the checkout, the confirmation page, the tea finder, the journal, and the contact form. Use made-up details in forms.</li>
+        <li>Open DevTools, then the Console. You should see a warning that GTM is not installed yet, and lines starting with <code>[KL hook]</code> as you interact.</li>
+        <li>Click the <strong>Lab monitor</strong> tab on the right edge of the page to see what has been pushed to the data layer so far.</li>
+      </ol>
+      <p class="expect"><strong>Expected result:</strong> the site runs on localhost, a practice order can be completed, and the console shows the "not installed" warning. Keep the server running whenever you work on a lab.</p>
+    </div>
+    <div class="callout note">
+      <h4>What is in the practice site</h4>
+      <p>Eight pages built to exercise specific GTM features: a product grid with data attributes, a product page with tabs, a cart and checkout that submit with JavaScript, an order confirmation page, a contact form that never reloads, a long article with outbound and download links, and a three-step tea finder that changes the URL without loading a new page.</p>
+    </div>
+  </section>
+
+  <section class="lesson">
+    <h2>Install the container snippet</h2>
+    <p>GTM gives you two pieces of code under <strong>Admin</strong>, then <strong>Install Google Tag Manager</strong>.</p>
+    <ol>
+      <li><strong>The script snippet</strong>, placed as high as possible in the <code>&lt;head&gt;</code>. It creates the data layer if it does not exist, records a start time, and loads your container file asynchronously.</li>
+      <li><strong>The noscript snippet</strong>, placed immediately after the opening <code>&lt;body&gt;</code> tag. It loads an iframe for browsers with JavaScript disabled.</li>
+    </ol>
+    <p>The script snippet looks like this. Read it once slowly: it is short, and knowing what it does removes a lot of mystery.</p>
+<pre><code>&lt;!-- Google Tag Manager --&gt;
+&lt;script&gt;(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&amp;l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-XXXXXXX');&lt;/script&gt;
+&lt;!-- End Google Tag Manager --&gt;</code></pre>
+    <ul>
+      <li><code>w[l]=w[l]||[]</code> creates <code>window.dataLayer</code> only if it is not already there. This is why a site may safely push to the data layer before the snippet.</li>
+      <li>The first push, with <code>event:'gtm.js'</code>, is the first event GTM processes. You will see it in Preview mode as "Container Loaded".</li>
+      <li><code>j.async=true</code> means the container does not block the page from rendering.</li>
+    </ul>
+    <div class="callout verify">
+      <h4>Verify before relying on it</h4>
+      <p>The snippet above matches the standard snippet at the time of writing. On any real project, copy the snippet from the container's own Install screen instead of from training material.</p>
+    </div>
+    <div class="pair">
+      <div class="callout analogy">
+        <h4>Everyday analogy</h4>
+        <p>When a building is constructed, one conduit is laid from the street to the utility room. Nobody digs up the pavement again each time a tenant wants a new internet provider. The engineers simply use the existing conduit. The container snippet is that conduit: installed once, in a known place, used by everything that follows.</p>
+      </div>
+      <div class="callout brand">
+        <h4>Brand scenario: Kettle &amp; Leaf (fictional)</h4>
+        <p>Kettle &amp; Leaf's storefront uses a single layout template for every page. Their developer adds the script snippet to the template's head and the noscript snippet after the body tag, so all pages receive it in one change. They also remove the three hard-coded tracking snippets that were pasted into the template over the years, to avoid sending everything twice once those tags are rebuilt in GTM.</p>
+      </div>
+    </div>
+    <div class="lab">
+      <h4><span>Lab</span>Connect the practice site to your container</h4>
+      <ol>
+        <li>Open <code>practice-site/js/gtm-loader.js</code> and compare it line by line with the snippet above. It is the same logic, written out readably, reading the container ID from a configuration file. This stands in for a site's shared layout template.</li>
+        <li>Open <code>practice-site/js/gtm-config.js</code> and replace <code>GTM-XXXXXXX</code> with your own training container ID.</li>
+        <li>Open any page's HTML and find the three script tags in the head. Note the order: configuration, data layer, then the loader.</li>
+        <li>Reload <code>http://localhost:8080/</code>. The console warning should be gone.</li>
+        <li>In DevTools, open the Network tab, filter by <code>gtm.js</code>, and confirm the request includes your container ID. An empty, never-published container can return an error status for this request. That is expected until you publish in the next lesson.</li>
+      </ol>
+      <p class="expect"><strong>Expected result:</strong> every page of the local site requests your container. The practice site leaves out the noscript iframe on purpose: explain to a colleague, in one sentence, what it is for.</p>
+    </div>
+  </section>
+
+  <section class="lesson">
+    <h2>Preview mode and Tag Assistant</h2>
+    <p><strong>Preview</strong> lets you run your unpublished workspace on your own browser only. Clicking Preview in GTM opens Tag Assistant, which asks for your site's URL, opens the site in a new window, and connects the two.</p>
+    <p>The Tag Assistant window has a timeline on the left listing every event in order, and tabs on the right for the selected event:</p>
+    <ul>
+      <li><strong>Tags:</strong> which tags fired on this event and which did not.</li>
+      <li><strong>Variables:</strong> the value of every variable at that moment.</li>
+      <li><strong>Data Layer:</strong> the message that was pushed and the resulting data layer state.</li>
+      <li><strong>Consent:</strong> the consent state (Course 8).</li>
+      <li><strong>Errors:</strong> tag errors raised during the event.</li>
+    </ul>
+    <p>Clicking a tag that did not fire shows each trigger condition with a tick or a cross. That screen answers most "why did my tag not fire" questions.</p>
+    <div class="pair">
+      <div class="callout analogy">
+        <h4>Everyday analogy</h4>
+        <p>A theatre company holds a dress rehearsal before opening night. Costumes, lighting cues, and scene changes all run exactly as they will for an audience, but the seats are empty. The stage manager stands at the side with the cue sheet, ticking off each cue as it happens. Preview is the rehearsal, and Tag Assistant is the cue sheet.</p>
+      </div>
+      <div class="callout brand">
+        <h4>Brand scenario: Harborline Insurance (fictional)</h4>
+        <p>Harborline Insurance is about to launch a quote form. Before publishing, their analyst opens Preview against the staging site, completes a quote, and checks three things in Tag Assistant: the lead tag fired once and only once, the quote type variable holds the expected value, and no tag fired on the earlier form steps. A screenshot of the Tags tab goes into the release ticket as evidence.</p>
+      </div>
+    </div>
+    <div class="callout verify">
+      <h4>If Tag Assistant does not connect</h4>
+      <p>Common causes are an ad blocker or privacy extension, a container ID on the page that differs from the container you are previewing, or the site being opened from a file address instead of localhost. Tag Assistant's behaviour and layout change from time to time, so check the current Help Center if your screen differs from this description.</p>
+    </div>
+    <div class="lab">
+      <h4><span>Lab</span>Build a probe tag, preview it, and publish version 1</h4>
+      <ol>
+        <li>In GTM, go to <strong>Tags</strong>, then <strong>New</strong>. Name the tag <code>cHTML - Lab Probe - All Pages</code>.</li>
+        <li>Choose the tag type <strong>Custom HTML</strong> and paste:
+<pre><code>&lt;script&gt;
+  console.log('GTM lab probe fired on', {{Page Path}});
+&lt;/script&gt;</code></pre>
+          Note that <code>{{Page Path}}</code> is written without quotes. GTM replaces it with the variable's value when the tag runs.</li>
+        <li>Add the built-in trigger <strong>All Pages</strong> and save.</li>
+        <li>Click <strong>Preview</strong>, enter <code>http://localhost:8080/</code>, and connect.</li>
+        <li>In the Tag Assistant window, click <strong>Container Loaded</strong> in the timeline and confirm the probe tag is listed under "Tags Fired". Check your site's console for the log line.</li>
+        <li>Click the <strong>Variables</strong> tab and find Page Path, Page URL, and Page Hostname.</li>
+        <li>Navigate to a product page in the connected site window and watch a new page group appear in the timeline.</li>
+        <li>Back in GTM, click <strong>Submit</strong>, name the version <code>v1 - Lab probe</code>, add a one-line description, and publish.</li>
+        <li>Open the site in a normal window (not through Preview) and confirm the console line still appears.</li>
+      </ol>
+      <p class="expect"><strong>Expected result:</strong> one published version, and a probe that logs on every page. You will reuse this probe pattern in Courses 3 and 4 to test triggers before GA4 is set up.</p>
+    </div>
+  </section>
+
+  <div class="panel takeaways">
+    <h2>Key takeaways</h2>
+    <ul>
+      <li>All practice happens on localhost. Never use a client or production site to learn.</li>
+      <li>The script snippet goes high in the head. The noscript snippet goes directly after the opening body tag.</li>
+      <li>The snippet creates the data layer, pushes the gtm.js event, and loads the container asynchronously.</li>
+      <li>Preview runs your draft for you alone. Publishing makes it live for everyone.</li>
+      <li>When a tag does not fire, open it in Tag Assistant and read the trigger conditions.</li>
+    </ul>
+  </div>
+
+</main>
+<script src="../assets/js/course-data.js"></script>
+<script src="../assets/js/course.js"></script>
+</body>
+</html>

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Course 3: The Data Layer | GTM 2026</title>
+  <link rel="stylesheet" href="../assets/css/course.css">
+</head>
+<body data-root=".." data-module="3" data-page="module">
+<main class="content">
+
+  <div class="panel">
+    <h2>What you will be able to do</h2>
+    <ul>
+      <li>Explain why a data layer is more reliable than reading values off the page.</li>
+      <li>Write <code>dataLayer.push()</code> calls with a consistent event schema.</li>
+      <li>Create Data Layer Variables and Custom Event triggers.</li>
+      <li>Write a data layer specification a developer can implement.</li>
+    </ul>
+  </div>
+
+  <section class="lesson">
+    <h2>What the data layer is</h2>
+    <p>The data layer is a JavaScript array, <code>window.dataLayer</code>, that sits between the website and GTM. The website writes structured messages into it. GTM reads them. Neither side needs to know how the other works.</p>
+    <p>Without a data layer, tags have to collect information by reading the visible page: finding the price inside a particular element, or the order number inside a heading. That approach breaks the day a designer renames a CSS class. A data layer is a contract: the site promises to describe what happened in an agreed format, whatever the page looks like.</p>
+<pre><code>// The site describes what happened
+window.dataLayer = window.dataLayer || [];
+dataLayer.push({
+  event: 'add_to_cart',
+  product_name: 'Morning Assam',
+  product_price: 8.50
+});</code></pre>
+    <p>Two things happen on each push. First, the key and value pairs are merged into GTM's internal data model, where they stay available until the page is reloaded. Second, if the message contains an <code>event</code> key, GTM evaluates all triggers.</p>
+    <div class="pair">
+      <div class="callout analogy">
+        <h4>Everyday analogy</h4>
+        <p>In a restaurant, the waiter does not walk into the kitchen and describe the table's conversation. The waiter writes an order ticket: table number, dishes, quantities, special requests. The kitchen only ever reads tickets. Waiters can change, the dining room can be redecorated, and the kitchen keeps working, because the ticket format stays the same.</p>
+      </div>
+      <div class="callout brand">
+        <h4>Brand scenario: Peakstream (fictional)</h4>
+        <p>Peakstream, a video streaming service, used to read the plan price from the pricing page's HTML. A redesign moved the price into a different element and the reported revenue dropped to zero for several days before anyone noticed. They replaced the scraping with a data layer push made by the application at the moment a plan is chosen. The next redesign did not affect tracking at all.</p>
+      </div>
+    </div>
+    <div class="lab">
+      <h4><span>Lab</span>Inspect the data layer on the practice site</h4>
+      <ol>
+        <li>With the local server running, open <code>http://localhost:8080/</code> and the DevTools Console.</li>
+        <li>Type <code>dataLayer</code> and press Enter. Expand the array.</li>
+        <li>Find the entry with <code>page_type</code>. It comes from <code>practice-site/js/datalayer.js</code>. Open that file and find the push.</li>
+        <li>Find the entries whose event names start with <code>gtm.</code> (for example <code>gtm.js</code>, <code>gtm.dom</code>, <code>gtm.load</code>). GTM added these itself.</li>
+        <li>In the console, run <code>dataLayer.push({ event: 'hello_gtm', greeting: 'tea time' })</code>.</li>
+        <li>Open Preview and repeat step 5 in the connected site window. Find <code>hello_gtm</code> in the Tag Assistant timeline and open its Data Layer tab.</li>
+      </ol>
+      <p class="expect"><strong>Expected result:</strong> you can tell apart messages written by the site, messages written by GTM, and the one you pushed by hand.</p>
+    </div>
+  </section>
+
+  <section class="lesson">
+    <h2>Pushing events and designing a schema</h2>
+    <p>A data layer is only as good as its consistency. Agree on the rules before anyone writes code.</p>
+    <ul>
+      <li><strong>Always push, never assign.</strong> Use <code>dataLayer.push({...})</code>. Writing <code>dataLayer = [...]</code> after GTM has loaded replaces the array GTM is listening to, and tracking silently stops.</li>
+      <li><strong>Declare before the container snippet.</strong> Page-level details that tags need on the first event must be pushed above the GTM snippet.</li>
+      <li><strong>One naming style.</strong> This path uses lowercase snake_case, for example <code>add_to_cart</code>, which matches GA4's recommended event names.</li>
+      <li><strong>Correct data types.</strong> Prices and quantities are numbers, not strings. <code>8.5</code>, not <code>"8.50"</code>.</li>
+      <li><strong>Name the event after what happened</strong>, not after the tool that will receive it. <code>generate_lead</code>, not <code>fire_ads_pixel</code>.</li>
+      <li><strong>Keep personal data out</strong> unless there is a documented, approved reason. Email addresses, names, and phone numbers in the data layer are readable by every script on the page.</li>
+    </ul>
+    <h3>Merging and stale values</h3>
+    <p>Values persist until the page reloads, and nested objects are merged with what was pushed earlier. If a product view pushes an <code>ecommerce</code> object and a later event pushes a smaller one, leftover fields from the first can leak into the second. The standard protection is to clear the object first:</p>
+<pre><code>dataLayer.push({ ecommerce: null });   // clear the previous ecommerce object
+dataLayer.push({
+  event: 'view_item',
+  ecommerce: {
+    currency: 'USD',
+    value: 8.5,
+    items: [{ item_id: 'KL-ASSAM-100', item_name: 'Morning Assam', price: 8.5, quantity: 1 }]
+  }
+});</code></pre>
+    <div class="pair">
+      <div class="callout analogy">
+        <h4>Everyday analogy</h4>
+        <p>Courier companies make every sender fill in the same shipping label: recipient, address, weight, contents. Nobody is allowed to scribble the address sideways or write the weight as "quite heavy". Because the label is standard, any depot in any city can process any parcel. A data layer schema is your shipping label.</p>
+      </div>
+      <div class="callout brand">
+        <h4>Brand scenario: Kettle &amp; Leaf (fictional)</h4>
+        <p>Kettle &amp; Leaf's analyst writes a two-page data layer specification before the developer starts. Each row lists the event name, when it must be pushed, every key with its data type, and an example. The developer implements from the document, and the analyst tests each row in Preview and marks it as passed. When a new developer joins a year later, the document explains every push on the site.</p>
+      </div>
+    </div>
+    <div class="lab">
+      <h4><span>Lab</span>Implement your first two data layer events</h4>
+      <ol>
+        <li>Open <code>practice-site/js/datalayer.js</code>. Find the <code>viewItem</code> and <code>addToCart</code> functions marked with <code>TODO (Course 3)</code>.</li>
+        <li>Replace the <code>console.info</code> line in <code>viewItem</code> with two pushes: one that clears <code>ecommerce</code>, and one with <code>event: 'view_item'</code> and an <code>ecommerce</code> object containing <code>currency</code>, <code>value</code>, and an <code>items</code> array with <code>item_id</code>, <code>item_name</code>, <code>item_category</code>, <code>price</code>, and <code>quantity</code>. The <code>product</code> argument has the properties <code>id</code>, <code>name</code>, <code>category</code>, and <code>price</code>.</li>
+        <li>Do the same for <code>addToCart</code> with <code>event: 'add_to_cart'</code>. The value is price multiplied by quantity.</li>
+        <li>Save, reload a product page, and check the Lab monitor. You should see <code>view_item</code>. Click "Add to cart" and look for <code>add_to_cart</code>.</li>
+        <li>Check the data types: in the console, run <code>typeof dataLayer[dataLayer.length - 1].ecommerce.value</code>. It must return <code>"number"</code>.</li>
+        <li>Only now, compare your code with <code>practice-site/solutions/datalayer.solution.js</code>.</li>
+      </ol>
+      <p class="expect"><strong>Expected result:</strong> both events appear with a clean ecommerce object and numeric values. Leave the other hooks as they are: you will complete them in Courses 4 and 5.</p>
+    </div>
+  </section>
+
+  <section class="lesson">
+    <h2>Data Layer Variables and Custom Event triggers</h2>
+    <p>Two GTM features turn data layer messages into something tags can use.</p>
+    <ul>
+      <li>A <strong>Custom Event trigger</strong> fires when a message with a matching <code>event</code> value is pushed. The match is case sensitive unless you tick the regular expression option and write a pattern that allows for case.</li>
+      <li>A <strong>Data Layer Variable</strong> reads one key from the data model. Use dot notation for nested values: <code>ecommerce.value</code>, or <code>ecommerce.items.0.item_name</code> for the first item in an array.</li>
+    </ul>
+    <p>Keep the variable's version set to <strong>Version 2</strong>, which supports dot notation and merging. Give each variable a default value only when a sensible one exists. Otherwise an undefined result is more honest than a made-up one.</p>
+    <p>Timing matters: a Data Layer Variable returns the value as it was when the current event was processed. A value pushed later is not visible to a tag that fired earlier. This is the reason for pushing page details above the container snippet.</p>
+    <div class="pair">
+      <div class="callout analogy">
+        <h4>Everyday analogy</h4>
+        <p>A boarding pass holds many printed fields. The gate agent does not read the whole pass. A scanner picks out exactly the fields it needs: flight number and seat. If your pass was printed before you changed seats, the scanner reads the old seat, because it only knows what was printed at that moment. A Data Layer Variable is that scanner, pointed at one field.</p>
+      </div>
+      <div class="callout brand">
+        <h4>Brand scenario: Farely (fictional)</h4>
+        <p>Farely pushes a <code>search_flights</code> event with origin, destination, and passenger count. Their analyst creates three Data Layer Variables and one Custom Event trigger. The same three variables are then reused by the analytics tag, two advertising tags, and the customer engagement tag. When the developers later add a cabin class key, one new variable makes it available to every tag.</p>
+      </div>
+    </div>
+    <div class="lab">
+      <h4><span>Lab</span>Read your events in GTM</h4>
+      <ol>
+        <li>In GTM, create these Data Layer Variables (Variables, then New under User-Defined Variables):
+          <ul>
+            <li><code>DLV - page_type</code> with the key <code>page_type</code></li>
+            <li><code>DLV - ecommerce.value</code> with the key <code>ecommerce.value</code></li>
+            <li><code>DLV - ecommerce.items.0.item_name</code> with the key <code>ecommerce.items.0.item_name</code></li>
+          </ul>
+        </li>
+        <li>Create a trigger of type <strong>Custom Event</strong> named <code>CE - add_to_cart</code> with the event name <code>add_to_cart</code>.</li>
+        <li>Create a Custom HTML tag named <code>cHTML - Lab Probe - Add to Cart</code>:
+<pre><code>&lt;script&gt;
+  console.log('Probe: add_to_cart', {{DLV - ecommerce.items.0.item_name}}, {{DLV - ecommerce.value}});
+&lt;/script&gt;</code></pre>
+          Attach the <code>CE - add_to_cart</code> trigger.</li>
+        <li>Preview, open a product page, and add two units to the cart.</li>
+        <li>In Tag Assistant, select the <code>add_to_cart</code> event. Check the Variables tab for your three variables, then select the earlier <code>Container Loaded</code> event and compare the values there.</li>
+      </ol>
+      <p class="expect"><strong>Expected result:</strong> the probe logs the tea name and the correct value. On Container Loaded, <code>DLV - page_type</code> already has a value (it was pushed above the snippet) while the ecommerce value on a non-product page is undefined.</p>
+    </div>
+  </section>
+
+  <div class="panel takeaways">
+    <h2>Key takeaways</h2>
+    <ul>
+      <li>The data layer is a contract between the site and GTM. It survives redesigns.</li>
+      <li>Always use push. Never reassign the array after the container has loaded.</li>
+      <li>A message with an event key makes GTM evaluate triggers. Messages without one only update values.</li>
+      <li>Clear the ecommerce object before each ecommerce push.</li>
+      <li>Variables return the value as of the event being processed, so order and timing matter.</li>
+    </ul>
+  </div>
+
+</main>
+<script src="../assets/js/course-data.js"></script>
+<script src="../assets/js/course.js"></script>
+</body>
+</html>
