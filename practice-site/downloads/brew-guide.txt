@@ -1,0 +1,8 @@
+Kettle & Leaf: one-page brew guide (practice file)
+
+Black tea    water just off the boil    3 to 4 minutes
+Green tea    around 75 C                1 to 2 minutes
+Oolong       around 90 C                2 to 3 minutes
+Herbal       boiling                    5 minutes, covered
+
+This file exists so you can practise tracking file downloads.
